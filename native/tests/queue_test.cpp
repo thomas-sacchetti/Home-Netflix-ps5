@@ -1,4 +1,5 @@
 #include "download_queue.hpp"
+#include "integrity.hpp"
 #include <sqlite3.h>
 #include <cassert>
 #include <cstdio>
@@ -63,6 +64,13 @@ int main(int argc, char** argv) {
         const int file = open(argv[2], O_RDWR | O_APPEND | O_NOFOLLOW);
         assert(file >= 0);
         assert(inspectPartial(jobs[1], volume, file) == PartialState::NeedsRevalidation);
+        const std::string prefix = "88d4266fd4e6338d13b845fcf289579d209c897823b9217da3e161936f031589";
+        assert(verifyBytes(jobs[1], volume, file, prefix) == DigestResult::Match);
+        assert(verifyBytes(jobs[1], volume, file, "") == DigestResult::MissingReference);
+        assert(verifyBytes(jobs[1], volume, file, "bad") == DigestResult::InvalidReference);
+        assert(verifyBytes(jobs[1], volume, file, std::string(64, 'x')) == DigestResult::InvalidReference);
+        assert(verifyBytes(jobs[1], "other", file, prefix) == DigestResult::FileError);
+        assert(lseek(file, 0, SEEK_CUR) == 0);
         assert(inspectPartial(jobs[1], "other", file) == PartialState::WrongVolume);
         assert(inspectPartial(jobs[1], volume, -1) == PartialState::Unreadable);
         const int dir = open("/tmp", O_RDONLY | O_DIRECTORY);
@@ -83,12 +91,28 @@ int main(int argc, char** argv) {
         full.committed = full.total;
         assert(recovered.checkpoint(full) && recovered.pending(jobs) && jobs.size() == 3);
         assert(inspectPartial(jobs[1], volume, file) == PartialState::NeedsIntegrityCheck);
+        const std::string digest = "9c56cc51b374c3ba189210d5b6d4bf57790d351c96c47c02190ecf1e430635ab";
+        assert(verifyBytes(jobs[1], volume, file, digest) == DigestResult::Match);
         assert(close(file) == 0);
+        const int changed = open(argv[2], O_RDWR | O_NOFOLLOW);
+        assert(changed >= 0 && pwrite(changed, "x", 1, 0) == 1);
+        assert(inspectPartial(jobs[1], volume, changed) == PartialState::NeedsIntegrityCheck);
+        assert(verifyBytes(jobs[1], volume, changed, digest) == DigestResult::Mismatch);
+        const std::string block(10000, 'a');
+        for (int i = 0; i < 10; ++i)
+            assert(write(changed, block.data(), block.size()) == 10000);
+        assert(verifyBytes(jobs[1], volume, changed, digest) == DigestResult::FileError);
+        auto large = jobs[1];
+        large.committed = large.total = 100000;
+        assert(verifyBytes(large, volume, changed,
+            "6D1CF22D7CC09B085DFC25EE1A1F3AE0265804C607BC2074AD253BCC82FD81EE") == DigestResult::Match);
+        assert(lseek(changed, 0, SEEK_CUR) == 100000);
+        assert(close(changed) == 0);
         // A malformed row must never expose a partial list as a valid queue.
         assert(sqlite3_exec(db, "UPDATE hn_pending_v1 SET etag='invalid' WHERE committed>0",
                             nullptr, nullptr, nullptr) == SQLITE_OK);
         assert(!recovered.pending(jobs) && jobs.empty());
     }
     assert(sqlite3_close(db) == SQLITE_OK);
-    std::puts("PASS: ordered queue, atomic season, deduplication, reopen and partial file checks");
+    std::puts("PASS: ordered queue, atomic season, deduplication, reopen, size and SHA-256 checks");
 }

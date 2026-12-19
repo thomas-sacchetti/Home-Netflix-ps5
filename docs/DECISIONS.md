@@ -61,3 +61,7 @@ Un lavoro pendente per coppia (type,id). L’ordine deriva dalla prima richiesta
 ## D-017 — Tenere separati controllo della dimensione e verifica del contenuto
 
 Dopo un’interruzione, confrontare con il checkpoint la dimensione sul descrittore del file aperto. Conservare file e stato in caso di differenza, anche quando il file è più lungo del previsto. Riconvalidare l’identità della risorsa prima di chiedere altri byte. La lunghezza corretta non certifica integrità, formato, compatibilità, diritto di accesso o completamento.
+
+## D-018 — Verificare i byte senza introdurre un’altra libreria
+
+Usare EVP SHA-256 di OpenSSL già nel profilo EVO. Distinguere riferimento assente o malformato, errore di file, errore della libreria, differenza e corrispondenza. Nessun risultato abilita da solo una copia offline. Il controllo è disponibile come modulo. Il legame tra riferimento affidabile, variante e lavoro persistente resta da realizzare dopo la verifica delle informazioni autorizzate disponibili.

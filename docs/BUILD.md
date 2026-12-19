@@ -153,3 +153,12 @@ Stesso comando, aggiunta la suite queue_test. In `.local/native/build.HStmehb0/`
 | link_probe.elf | 4 386 680 | `f5e623829b3b1bfb017a624d00d626deabe3e957f1c31118438a82c9293cf484` |
 
 `prospero-clang++` collega tests/link_probe.cpp, l’intero libhn_media.a, la sonda separata, libsqlite3.a e le librerie del runtime. `llvm-readelf -h -d` identifica ELF64 x86-64 little endian, DYN con flag PIE e dipendenze libkernel_web.sprx, libSceLibcInternal.sprx e libSceNet.sprx. `llvm-nm --defined-only --demangle link_probe.elf` conferma main, sqlite3_open, statfs, hn::probeSpace, hn::inspectPartial, hn::playLocal, hn::WatchStore::save e hn::DownloadQueue::pending. SHA-256 ELF confermato con Get-FileHash. La prova non avvia il file, non include il ciclo applicativo di EVO e non genera un pacchetto.
+
+### Quinta verifica della Fase 3
+
+Stesso comando WSL della quarta prova eseguito dalla radice del progetto. Uscita 0. Log, import e hash in `.local/native/build.omeGlPKW/`. Sette oggetti, cinque in libhn_media.a invariato, storage_posix.o e integrity.o collegati separatamente. La verifica aggiunge libcrypto.a al link. `llvm-nm --defined-only --demangle link_probe.elf` conferma anche hn::verifyBytes ed EVP_DigestInit_ex. Stesso tipo ELF e stesse tre dipendenze dinamiche della quarta prova. Il peso del file di prova non stima l’incremento dell’app EVO, che utilizza già OpenSSL.
+
+| Artefatto | Byte | SHA-256 |
+|---|---:|---|
+| integrity.o | 2 848 | `eeaa032f77264c42d5031846b88a85b57acef500c40a58b904a9630f6029a492` |
+| link_probe.elf | 10 213 904 | `e6b3fdcfc7cf96f64001bbd58b6fa32a02ef6bb333aa53686ae0eb0efa13a84f` |

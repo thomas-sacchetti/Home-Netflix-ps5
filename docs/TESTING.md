@@ -94,3 +94,7 @@ HOST TESTED per DL-001 e DL-004 con `native/tests/queue_test.cpp`. Un film e due
 Quarta prova HOST TESTED su Linux, quattro eseguibili superati. Rieseguiti i test di selezione e trasferimento. La suite della coda crea in tmpfs un file esclusivo, registra 4 byte dopo fsync, chiude e riapre file e DB. Provati file vuoto, dimensioni maggiori e minori del checkpoint, volume errato, directory e descrittore invalido. A 8 byte su 8 si richiede ancora verifica di integrità. Nessuna prova di blackout o corruzione a parità di lunghezza. Il nuovo link_probe su host conserva separatamente 4 500 ms e 10 byte su 100 per lo stesso film in un unico DB in memoria.
 
 BUILD VERIFIED per il solo ELF diagnostico con i moduli del fork. I dettagli dei simboli e dei riferimenti dinamici sono in BUILD.md. L’esecuzione della variante target e la verifica della baseline su hardware rimangono in attesa di autorizzazione separata.
+
+### Verifica SHA-256 di DL-005
+
+HOST TESTED nella quinta prova con quattro eseguibili superati. Riferimenti prodotti con hashlib.sha256 di Python su `abcd`, `abcdefgh` e 100 000 byte `a`. In queue_test verificati prefisso e file completo, alterazione di un byte senza cambio di dimensione, riferimento assente, caratteri non esadecimali, lunghezza errata, volume diverso e lettura su più blocchi con offset del descrittore invariato. BUILD VERIFIED per il nuovo ELF diagnostico, senza esecuzione target. Mancano ancora verifica del container e delle tracce, attestazione del riferimento per variante, casi segmentati e prove offline reali.

@@ -26,22 +26,24 @@ set -o pipefail
 sdk=/opt/ps5-payload-sdk
 ports=$sdk/target/user/homebrew
 flags=(-std=c++17 -Wall -Wextra -Werror -fno-exceptions -fno-rtti -I. -isystem /evo/core/include)
-sources=(media.cpp watch_store.cpp evo_playback.cpp transfer.cpp download_queue.cpp storage_posix.cpp)
+sources=(media.cpp watch_store.cpp evo_playback.cpp transfer.cpp download_queue.cpp storage_posix.cpp integrity.cpp)
 clang++ --version
-# Use only the portable SQLite declaration header with the host runtime.
+# Use the SDK public library headers without replacing the host system headers.
 mkdir /tmp/headers
 cp "$ports/include/sqlite3.h" /tmp/headers/
+ln -s "$ports/include/openssl" /tmp/headers/openssl
+hostlibs=(-l:libsqlite3.so.0 -l:libcrypto.so.3)
 clang++ "${flags[@]}" -isystem /tmp/headers "${sources[@]}" tests/media_test.cpp \
-    -l:libsqlite3.so.0 -o /out/media_test
+    "${hostlibs[@]}" -o /out/media_test
 /out/media_test /tmp/watch-fixture.sqlite
 clang++ "${flags[@]}" media.cpp transfer.cpp storage_posix.cpp tests/transfer_test.cpp \
     -o /out/transfer_test
 /out/transfer_test
 clang++ "${flags[@]}" -isystem /tmp/headers media.cpp transfer.cpp storage_posix.cpp download_queue.cpp \
-    tests/queue_test.cpp -l:libsqlite3.so.0 -o /out/queue_test
+    integrity.cpp tests/queue_test.cpp "${hostlibs[@]}" -o /out/queue_test
 /out/queue_test /tmp/queue-fixture.sqlite /tmp/queue-fixture.part
 clang++ "${flags[@]}" -isystem /tmp/headers "${sources[@]}" tests/link_probe.cpp \
-    -l:libsqlite3.so.0 -o /out/link_probe
+    "${hostlibs[@]}" -o /out/link_probe
 /out/link_probe
 echo "PASS: watch and download checkpoints in a shared SQLite DB"
 for source in "${sources[@]}"; do
@@ -70,7 +72,8 @@ echo "SQLite target archive: partial link passed"
 # Standalone link check only. No packaging or execution of the target ELF.
 "$sdk/bin/prospero-clang++" "${flags[@]}" -isystem "$ports/include" -O2 \
     tests/link_probe.cpp -Wl,--whole-archive /out/libhn_media.a -Wl,--no-whole-archive \
-    /out/storage_posix.o "$ports/lib/libsqlite3.a" -lm -lc++ -lc++abi -lpthread \
+    /out/storage_posix.o /out/integrity.o "$ports/lib/libsqlite3.a" "$ports/lib/libcrypto.a" \
+    -lm -lc++ -lc++abi -lpthread \
     -o /out/link_probe.elf
 llvm-readelf -h -d /out/link_probe.elf > /out/elf-info.txt
 llvm-nm --undefined-only /out/link_probe.elf > /out/elf-imports.txt
