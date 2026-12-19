@@ -2,11 +2,13 @@
 #include <sqlite3.h>
 #include <cassert>
 #include <cstdio>
+#include <fcntl.h>
+#include <unistd.h>
 
 using namespace hn;
 
 int main(int argc, char** argv) {
-    assert(argc == 2);
+    assert(argc == 3);
     const RemoteAccess movie{{"movie", "9"}, true, true, false, true};
     const RemoteAccess first{{"episode", "1-12"}, true, true, false, true};
     const RemoteAccess second{{"episode", "1-13"}, true, true, false, true};
@@ -25,7 +27,14 @@ int main(int argc, char** argv) {
         assert(!queue.enqueue({}, volume) && !queue.enqueue({first}, ""));
         assert(queue.enqueue({movie}, volume));
         assert(queue.enqueue({first, second}, volume));
+        const int file = open(argv[2], O_CREAT | O_EXCL | O_RDWR, 0600);
+        assert(file >= 0);
+        assert(queue.pending(jobs) && jobs.size() == 3);
+        assert(inspectPartial(jobs[1], volume, file) == PartialState::Empty);
+        assert(write(file, "abcd", 4) == 4 && fsync(file) == 0);
+        assert(inspectPartial(jobs[1], volume, file) == PartialState::Inconsistent);
         assert(queue.checkpoint(partial));
+        assert(close(file) == 0);
         assert(queue.enqueue({first, second}, volume));
         assert(!queue.enqueue({first}, "another-volume"));
         assert(queue.pending(jobs) && jobs.size() == 3);
@@ -51,17 +60,35 @@ int main(int argc, char** argv) {
         assert(jobs[1].key == first.key && jobs[2].key == second.key);
         assert(jobs[0].committed == 0 && jobs[2].committed == 0);
         assert(jobs[1].committed == 4 && jobs[1].total == 8);
+        const int file = open(argv[2], O_RDWR | O_APPEND | O_NOFOLLOW);
+        assert(file >= 0);
+        assert(inspectPartial(jobs[1], volume, file) == PartialState::NeedsRevalidation);
+        assert(inspectPartial(jobs[1], "other", file) == PartialState::WrongVolume);
+        assert(inspectPartial(jobs[1], volume, -1) == PartialState::Unreadable);
+        const int dir = open("/tmp", O_RDONLY | O_DIRECTORY);
+        assert(dir >= 0 && inspectPartial(jobs[1], volume, dir) == PartialState::Unreadable);
+        assert(close(dir) == 0);
+        auto ahead = jobs[1];
+        ahead.committed = 5;
+        assert(inspectPartial(ahead, volume, file) == PartialState::Inconsistent);
         const RangeReply range{206, partial.etag, 4, 7, 8, 4, true};
         auto expired = first;
         expired.session_valid = false;
         assert(checkResume(jobs[1], expired, volume, 4, range) == ResumeDecision::AccessDenied);
         assert(checkResume(jobs[1], first, volume, 4, range) == ResumeDecision::Append);
         assert(checkResume(jobs[1], first, volume, 3, range) == ResumeDecision::ReviewPartial);
+        assert(write(file, "efgh", 4) == 4 && fsync(file) == 0);
+        assert(inspectPartial(jobs[1], volume, file) == PartialState::Inconsistent);
+        auto full = jobs[1];
+        full.committed = full.total;
+        assert(recovered.checkpoint(full) && recovered.pending(jobs) && jobs.size() == 3);
+        assert(inspectPartial(jobs[1], volume, file) == PartialState::NeedsIntegrityCheck);
+        assert(close(file) == 0);
         // A malformed row must never expose a partial list as a valid queue.
         assert(sqlite3_exec(db, "UPDATE hn_pending_v1 SET etag='invalid' WHERE committed>0",
                             nullptr, nullptr, nullptr) == SQLITE_OK);
         assert(!recovered.pending(jobs) && jobs.empty());
     }
     assert(sqlite3_close(db) == SQLITE_OK);
-    std::puts("PASS: ordered queue, atomic season, deduplication, checkpoint and reopen");
+    std::puts("PASS: ordered queue, atomic season, deduplication, reopen and partial file checks");
 }

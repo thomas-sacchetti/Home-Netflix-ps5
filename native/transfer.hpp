@@ -29,6 +29,14 @@ struct PartialFile {
     Bytes total = 0;
 };
 
+// Inspect the already-open regular file on a volume verified by storage.
+// The caller owns the descriptor and must exclude concurrent writers.
+// This only checks length. It never grants access or marks the copy ready.
+enum class PartialState {
+    WrongVolume, Unreadable, Inconsistent, Empty, NeedsRevalidation, NeedsIntegrityCheck
+};
+PartialState inspectPartial(const PartialFile& file, const std::string& volume, int fd);
+
 struct RangeReply {
     int status = 0;
     std::string etag;

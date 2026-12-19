@@ -1,5 +1,6 @@
 #include "transfer.hpp"
 #include <limits>
+#include <sys/stat.h>
 #if defined(HN_SDK_STATFS)
 #include <sys/param.h>
 #include <sys/mount.h>
@@ -8,6 +9,21 @@
 #endif
 
 namespace hn {
+
+PartialState inspectPartial(const PartialFile& file, const std::string& volume, int fd) {
+    if (volume.empty() || volume != file.volume_id) return PartialState::WrongVolume;
+    struct stat info {};
+    if (fd < 0 || fstat(fd, &info) != 0 || !S_ISREG(info.st_mode) || info.st_size < 0)
+        return PartialState::Unreadable;
+    if (!file.key.playable() || static_cast<Bytes>(info.st_size) != file.committed ||
+        file.committed > file.total) return PartialState::Inconsistent;
+    if (!file.committed)
+        return file.total == 0 && file.etag.empty()
+            ? PartialState::Empty : PartialState::Inconsistent;
+    if (!strongValidator(file.etag)) return PartialState::Inconsistent;
+    return file.committed == file.total
+        ? PartialState::NeedsIntegrityCheck : PartialState::NeedsRevalidation;
+}
 
 Space probeSpace(const std::string& root) {
     if (root.empty() || root.front() != '/' || root.find('\0') != std::string::npos)

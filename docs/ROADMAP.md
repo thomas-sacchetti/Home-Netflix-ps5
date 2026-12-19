@@ -37,7 +37,7 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Fase 3 — Integrazione Home-Netflix-PS5
 
-**IN PROGRESS.** Nucleo C++17, adattatore del player e posizione SQLite compilati. Regole di scelta, DB, stime e ripresa condizionale testati su host. Sonda di spazio verificata con link parziale. Coda persistente e riapertura del DB verificate su host. Mancano controllo dei file parziali, collegamento col ciclo nativo e conferma delle dipendenze in esecuzione. Verifica hardware anticipata preparata in TESTING.md.
+**IN PROGRESS.** Nucleo C++17, adattatore del player, sonda di spazio e SQLite collegati in un ELF diagnostico. Regole di scelta, DB, stime, risposte simulate, coda e lunghezza dei parziali riaperti testati su host. Mancano controllo dei byte, integrazione col ciclo nativo e conferma delle dipendenze in esecuzione. Verifica hardware anticipata preparata in TESTING.md.
 
 ## Fase 4 — Design system e navigazione
 
@@ -77,4 +77,4 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Prossimo passo esatto
 
-Proseguire con la riconciliazione dei file parziali con la coda e il collegamento al ciclo EVO in Fase 3 senza attendere il packaging definitivo. L’autorizzazione copre attività locali reversibili, build, test e commit. Push e prove sulla console richiedono ciascuno autorizzazione esplicita.
+Proseguire con la verifica dei byte a parità di dimensione, l’identificazione della variante e il collegamento al ciclo EVO in Fase 3 senza attendere il packaging definitivo. L’autorizzazione copre attività locali reversibili, build, test e commit. Push e prove sulla console richiedono ciascuno autorizzazione esplicita.

@@ -3,7 +3,7 @@
 - WSL2 Ubuntu 24.04/Docker sono stati verificati dalla sessione e la baseline EVO è BUILD VERIFIED. Il sandbox standard nega l'avvio WSL con E_ACCESSDENIED; l'accesso è riuscito con richiesta autorizzata.
 - La submodule ps5-homebrew-ui è stata recuperata al commit 47f4b9868c33264716b2e92922b0d2c9d0f2ab0f; README, LICENSE e THIRD_PARTY_NOTICES sono stati consultati. La review completa degli asset e delle licenze transitive resta aperta.
 - EVO documenta e dichiara compatibilità/test su firmware 13.60 (UPSTREAM CLAIM). La nostra build non è stata eseguita sulla console; il check SDK ha rilevato la tabella 12.70 e il signer riporta firmware version 0x0, che non prova 13.60.
-- EVO conserva recenti e preferiti come testo. SQLite è ora compilato nel modulo di prova con link parziale. Restano da verificare runtime, VFS, spazio libero e locking del target, migrazioni e dati condivisi tra formati.
+- EVO conserva recenti e preferiti come testo. SQLite è ora compilato nel modulo di prova con link ELF diagnostico. Restano da verificare runtime, VFS, spazio libero e locking del target, migrazioni e dati condivisi tra formati.
 - Il pipeline originale Playwright/Chromium, yt-dlp e FFmpeg non è portabile per presunzione. Il porting del catalogo e dell'acquisizione dipende da autorizzazione, API tecnicamente supportate e runtime locale.
 - Nessun campione prodotto dal downloader è stato ispezionato per codec, profilo, container e audio; estensione .mp4 non è sufficiente. La suite EVO usa test host/fixture, non verifica i media originali Home-Netflix.
 - Il build EVO ha prodotto .ffpfsc tramite MkPFS; FPKG non è dimostrato e l'opzione .pkg non è stata eseguita.
@@ -17,5 +17,5 @@
 - Nessun tool globale installato. Nessun push, deploy o test hardware eseguito.
 - Risolto il rischio di perdere gli artefatti temporanei con archivio locale verificato su D. La copia è esclusa da Git. Vedere BUILD_BASELINE_EVO.md.
 - D-011 richiede percorsi di rete con TLS verificato, sessioni isolate e autorizzazioni distinte. La modalità di rete di EVO non è sufficiente senza verifica, come documentato in COMPATIBILITY.md. Il profilo minimal privilegia la lettura, da verificare assemblaggio MP4 e recupero dei parziali.
-- Sonda di spazio statfs compilata e collegata parzialmente con l’SDK. L’accesso effettivo e la scrittura su interno e USB restano UNVERIFIED. La coda SQLite si riapre su host. Mancano il trasferimento dal provider e la riconciliazione dei file al riavvio dell’app.
+- Sonda statfs e controllo fstat collegati nel solo ELF diagnostico. L’accesso e la scrittura su interno e USB restano UNVERIFIED. Coda e file si riaprono su host. Mancano il trasferimento autorizzato, l’identificazione stabile di percorso e variante, il controllo dei byte e la riconciliazione automatica all’avvio.
 - D-012 resta da provare tra formati e negli aggiornamenti. Una exFAT interna al contenitore non attesta un’immagine autonoma. La voce UFS2 `.ffpkg` di ShadowMount Plus è distinta dal pacchetto FPKG. La successiva prova separata su EVO ha convalidato i file dell’immagine autonoma sul solo host.

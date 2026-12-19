@@ -33,7 +33,7 @@ L'URL originariamente elencato nel master prompt (blackbearreloaded/ps5-homebrew
 | FFmpeg | EVO 7.1.1 minimal; BFplayer 7.0.1; VLC costruisce la propria dipendenza con patch | FFmpeg EVO compilato e installato; ha sostituito il 7.0.1 del volume SDK. Configurazioni e ABI restano distinte |
 | SDL2 | Linkata da EVO/BFplayer con port PS5 | PacBrew; verificare mapping/input nel target |
 | RmlUi/Freetype/HarfBuzz/libass | Dipendenze indicate da EVO/PacBrew | Licenze e subset asset/font da rivedere |
-| SQLite | BFplayer usa sqlite3 e include implementation/schema versionato; EVO e VLC persistono favorite/resume su file testo nel sorgente esaminato | Header e archivio PacBrew 3.46.1 usati per il modulo nativo e il link parziale. VFS su console da verificare |
+| SQLite | BFplayer usa sqlite3 e include implementation/schema versionato; EVO e VLC persistono favorite/resume su file testo nel sorgente esaminato | Header e archivio PacBrew 3.46.1 usati per il modulo nativo e il link dell’ELF diagnostico. VFS su console da verificare |
 | Vulkan/RADV/PS5_Vulkan | Build VLC usa albero PS5_Vulkan/RADV specifico | Dipendenze/pin da recuperare; motivo aggiuntivo per non usarlo come baseline iniziale |
 | SDL_kitchensink | Player BFplayer con componenti vendorizzati/patchati | Licenze/avvisi specifici in THIRD_PARTY_NOTICES; da leggere prima del riuso |
 | ps5-payload-websrv loader core | BFplayer notices attribuiscono alcuni moduli del launcher a questo progetto | Non richiesto per Home-Netflix; non includere automaticamente |
@@ -85,4 +85,4 @@ In Fase 3 `native/verify.sh` include dall’esterno gli header EVO core/include/
 
 La sonda spazio usa le API standard di sistema dichiarate dai rispettivi header. Nessun sorgente BFplayer copiato. Il criterio di ripresa conservativo si riferisce a [RFC 9110, If-Range](https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.5) e [Content-Range](https://www.rfc-editor.org/rfc/rfc9110.html#section-14.4). Nessun client HTTP aggiunto.
 
-La coda dei lavori e le posizioni usano la stessa dipendenza SQLite. Il test di collegamento parziale include entrambi gli oggetti. La verifica di locking, sincronizzazione su disco e disponibilità del runtime resta necessaria.
+La coda dei lavori e le posizioni usano la stessa dipendenza SQLite. Il link parziale e il successivo ELF diagnostico includono entrambi gli oggetti. La prova con prospero-clang++ usa -lm, -lc++, -lc++abi e -lpthread, presenti in EVO scripts/build-evoplayer.sh righe 66–83. Il loader dovrà soddisfare le dipendenze dinamiche elencate in BUILD.md. La verifica di locking, sincronizzazione su disco e disponibilità del runtime resta necessaria.

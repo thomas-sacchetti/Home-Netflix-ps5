@@ -88,3 +88,9 @@ Le fixture di risposta includono 200, 206, 401, 403, 416 e 503, identità divers
 ### Coda persistente in Fase 3
 
 HOST TESTED per DL-001 e DL-004 con `native/tests/queue_test.cpp`. Un film e due episodi sintetici sono stati ritrovati in ordine dopo chiusura e riapertura del DB, incluso un checkpoint di 4 byte su 8. Verificati annullamento atomico del lotto in assenza di un permesso, ripetizione senza duplicati, volume diverso, byte decrescenti, variazioni di ETag o totale, sessione scaduta, lunghezza incoerente e riga malformata. Le tre suite host sono passate. BUILD VERIFIED per gli oggetti target e i due collegamenti parziali documentati in BUILD.md. La chiusura ordinata di SQLite non dimostra recupero dopo arresto improvviso, trasferimento reale o disponibilità offline.
+
+### Riapertura di un file temporaneo e link diagnostico
+
+Quarta prova HOST TESTED su Linux, quattro eseguibili superati. Rieseguiti i test di selezione e trasferimento. La suite della coda crea in tmpfs un file esclusivo, registra 4 byte dopo fsync, chiude e riapre file e DB. Provati file vuoto, dimensioni maggiori e minori del checkpoint, volume errato, directory e descrittore invalido. A 8 byte su 8 si richiede ancora verifica di integrità. Nessuna prova di blackout o corruzione a parità di lunghezza. Il nuovo link_probe su host conserva separatamente 4 500 ms e 10 byte su 100 per lo stesso film in un unico DB in memoria.
+
+BUILD VERIFIED per il solo ELF diagnostico con i moduli del fork. I dettagli dei simboli e dei riferimenti dinamici sono in BUILD.md. L’esecuzione della variante target e la verifica della baseline su hardware rimangono in attesa di autorizzazione separata.

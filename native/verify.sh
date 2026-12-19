@@ -37,9 +37,13 @@ clang++ "${flags[@]}" -isystem /tmp/headers "${sources[@]}" tests/media_test.cpp
 clang++ "${flags[@]}" media.cpp transfer.cpp storage_posix.cpp tests/transfer_test.cpp \
     -o /out/transfer_test
 /out/transfer_test
-clang++ "${flags[@]}" -isystem /tmp/headers media.cpp transfer.cpp download_queue.cpp \
+clang++ "${flags[@]}" -isystem /tmp/headers media.cpp transfer.cpp storage_posix.cpp download_queue.cpp \
     tests/queue_test.cpp -l:libsqlite3.so.0 -o /out/queue_test
-/out/queue_test /tmp/queue-fixture.sqlite
+/out/queue_test /tmp/queue-fixture.sqlite /tmp/queue-fixture.part
+clang++ "${flags[@]}" -isystem /tmp/headers "${sources[@]}" tests/link_probe.cpp \
+    -l:libsqlite3.so.0 -o /out/link_probe
+/out/link_probe
+echo "PASS: watch and download checkpoints in a shared SQLite DB"
 for source in "${sources[@]}"; do
     "$sdk/bin/prospero-clang++" "${flags[@]}" -DHN_SDK_STATFS -isystem "$ports/include" \
         -O2 -c "$source" -o "/out/${source%.cpp}.o"
@@ -63,5 +67,13 @@ if grep -E '[[:space:]]sqlite3_' /out/watch-imports.txt; then
     exit 1
 fi
 echo "SQLite target archive: partial link passed"
-sha256sum /out/*.o /out/*.a
+# Standalone link check only. No packaging or execution of the target ELF.
+"$sdk/bin/prospero-clang++" "${flags[@]}" -isystem "$ports/include" -O2 \
+    tests/link_probe.cpp -Wl,--whole-archive /out/libhn_media.a -Wl,--no-whole-archive \
+    /out/storage_posix.o "$ports/lib/libsqlite3.a" -lm -lc++ -lc++abi -lpthread \
+    -o /out/link_probe.elf
+llvm-readelf -h -d /out/link_probe.elf > /out/elf-info.txt
+llvm-nm --undefined-only /out/link_probe.elf > /out/elf-imports.txt
+echo "Target ELF linked (not executed)"
+sha256sum /out/*.o /out/*.a /out/link_probe.elf
 BUILD

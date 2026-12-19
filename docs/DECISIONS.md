@@ -57,3 +57,7 @@ La sonda usa statfs per il target, verificato con collegamento parziale. Mantene
 ## D-016 — Conservare la coda separatamente dalla posizione di visione
 
 Un lavoro pendente per coppia (type,id). L’ordine deriva dalla prima richiesta. Un reinvio sul medesimo volume conserva i byte già registrati. Per evitare spostamenti impliciti, rifiutare i conflitti di volume. Inserire gli episodi di una richiesta in un’unica transazione e annullarla se uno dei permessi manca. La riapertura restituisce lavori da ricontrollare. Non autorizza l’uso della rete o del file. La politica per gli errori per episodio durante i trasferimenti resta da implementare.
+
+## D-017 — Tenere separati controllo della dimensione e verifica del contenuto
+
+Dopo un’interruzione, confrontare con il checkpoint la dimensione sul descrittore del file aperto. Conservare file e stato in caso di differenza, anche quando il file è più lungo del previsto. Riconvalidare l’identità della risorsa prima di chiedere altri byte. La lunghezza corretta non certifica integrità, formato, compatibilità, diritto di accesso o completamento.

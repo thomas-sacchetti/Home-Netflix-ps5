@@ -120,3 +120,7 @@ Sorgenti e risorse comuni → compilazione → albero applicativo con manifest e
 `native/download_queue.cpp` usa una connessione SQLite fornita dal chiamante. La tabella `hn_pending_v1` registra sequenza, tipo e ID originali, volume, ETag forte, byte confermati e dimensione totale. I valori iniziali sono zero e il validatore è vuoto. La chiave unica è (type,id). Gli episodi devono arrivare già ordinati e identificati dal provider. All’inserimento vengono verificati i permessi forniti e la richiesta è atomica. Non si persistono URL o credenziali.
 
 Il gestore dello storage dovrà confermare i byte scritti durevolmente prima di registrare il checkpoint. Rileggere la coda in ordine all’avvio e verificare volume, file, variante e permessi correnti prima di usare le regole di ripresa. Un record malformato interrompe la lettura senza restituire un elenco parziale. Un checkpoint al 100% richiede ancora verifica di integrità e finalizzazione.
+
+### Controllo del file dopo la riapertura
+
+`inspectPartial` usa fstat su un descrittore già aperto dal gestore dello storage. Il chiamante deve confermare percorso confinato, identità del contenuto e del volume, accesso in lettura ed esclusione di scritture concorrenti. Il controllo segnala volume errato, descrittore inutilizzabile, file non regolare, dati incoerenti o file vuoto. Un parziale di lunghezza coerente richiede riconvalida della risorsa e dei byte, un file della dimensione attesa passa alla verifica di integrità. Nessuno di questi esiti abilita da solo riproduzione, scrittura o cancellazione.

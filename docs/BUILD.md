@@ -142,3 +142,14 @@ Stesso comando, aggiunta la suite queue_test. In `.local/native/build.HStmehb0/`
 |---|---:|---|
 | libhn_media.a (cinque oggetti) | 38 130 | `b29b841e25becd7eb342ce7bcb9432485794f6287163e70286caaa57c5b4b78c` |
 | download_queue.o | 12 600 | `8ebbba79b5a0bd6bfb729aaed5e3c0586ec4522c99b2780b7df2acf0778e81e7` |
+
+### Quarta verifica della Fase 3
+
+`bash native/verify.sh "$HOME/hnps5-phase2-EVO-baseline-local"` eseguito da WSL nella radice del progetto. Uscita 0. In `.local/native/build.BLLCHfLm/` si trovano build.log con gli hash, elf-info.txt, elf-imports.txt, le prove host, i sei oggetti e l’ELF diagnostico. Archivio invariato rispetto alla terza prova.
+
+| Artefatto | Byte | SHA-256 |
+|---|---:|---|
+| storage_posix.o | 2 800 | `a13fe83706d6cc1a64d2b566638633e3797da4d4f8409df1752509926d45fd74` |
+| link_probe.elf | 4 386 680 | `f5e623829b3b1bfb017a624d00d626deabe3e957f1c31118438a82c9293cf484` |
+
+`prospero-clang++` collega tests/link_probe.cpp, l’intero libhn_media.a, la sonda separata, libsqlite3.a e le librerie del runtime. `llvm-readelf -h -d` identifica ELF64 x86-64 little endian, DYN con flag PIE e dipendenze libkernel_web.sprx, libSceLibcInternal.sprx e libSceNet.sprx. `llvm-nm --defined-only --demangle link_probe.elf` conferma main, sqlite3_open, statfs, hn::probeSpace, hn::inspectPartial, hn::playLocal, hn::WatchStore::save e hn::DownloadQueue::pending. SHA-256 ELF confermato con Get-FileHash. La prova non avvia il file, non include il ciclo applicativo di EVO e non genera un pacchetto.
