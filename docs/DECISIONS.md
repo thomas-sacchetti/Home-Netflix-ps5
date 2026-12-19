@@ -45,3 +45,7 @@ I dati utente vivono fuori dall’immagine sostituibile. Condivisione tra format
 ## D-013 — Confine iniziale di EVO
 
 Accettata per lo sviluppo locale sulla base di [EVO_AUDIT.md](EVO_AUDIT.md). Usare il contratto C++17 di EVO alla revisione fissata da checkout esterno, con dipendenze in sola lettura. Riutilizzare il router e il kit di EVO nelle fasi visuali. Evitare import integrali, doppi decoder e dipendenze Web. Prima di abilitare richieste reali risolvere TLS e autorizzazioni. Prima della distribuzione completare la verifica di licenze e asset. Questa decisione precisa D-003 e D-007 dopo la baseline.
+
+## D-014 — Ripresa locale distinta dal trasferimento
+
+Implementata nel primo nucleo di Fase 3 e testata su host. Conservare posizione in millisecondi e durata per tipo e ID in hn_watch_v1. La percentuale originale rimane intatta. Nessuna inferenza di disponibilità offline dal solo valore 100 o dallo stato completed. Prima di aprire il file il servizio di storage dovrà confermare volume e contenimento effettivo.

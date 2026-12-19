@@ -72,3 +72,9 @@ HARDWARE TEST PENDING con autorizzazione separata. Identificare prima hash, mode
 ### Risultati successivi alla pausa
 
 HOST TESTED sul checkout EVO invariato. Archivio 190 file senza differenze SHA-256. Immagine exFAT separata BUILD VERIFIED e confronto completo di 179 file e 12 directory riuscito, dettagli in BUILD.md. Esame in sola lettura di config.h e config_components.h documentato in DEPENDENCIES.md. I 300 test EVO sono il dato storico della Fase 2. Nessuna prova del provider o su PS5.
+
+## Fase 3 — modello e adattatore
+
+- HOST TESTED tramite `native/verify.sh`, Clang 18.1.3, SQLite runtime Linux 3.45.1. Film ed episodio, selezione automatica ed esplicita, diritti indipendenti, supporto indisponibile, sessione scaduta, identità divergenti, percorsi malformati e sorgente EVO locale. SQLite su file temporaneo, campi distinti per tipo, chiavi con apici, seek indietro, riapertura, scritture rifiutate e stato precedente conservato.
+- BUILD VERIFIED per i tre oggetti target e libhn_media.a. Il collegamento parziale con libsqlite3.a 3.46.1 risolve i riferimenti sqlite3_. Restano riferimenti al runtime come fcntl, pread, pwrite, ftruncate, dlopen e pthread. Nessuna dimostrazione di collegamento finale o locking sul filesystem della console.
+- Il test verifica i dati inviabili a EVO. Non esegue il decoder, non usa servizi remoti e non prova l’interfaccia o l’integrazione end-to-end.

@@ -3,7 +3,7 @@
 - WSL2 Ubuntu 24.04/Docker sono stati verificati dalla sessione e la baseline EVO è BUILD VERIFIED. Il sandbox standard nega l'avvio WSL con E_ACCESSDENIED; l'accesso è riuscito con richiesta autorizzata.
 - La submodule ps5-homebrew-ui è stata recuperata al commit 47f4b9868c33264716b2e92922b0d2c9d0f2ab0f; README, LICENSE e THIRD_PARTY_NOTICES sono stati consultati. La review completa degli asset e delle licenze transitive resta aperta.
 - EVO documenta e dichiara compatibilità/test su firmware 13.60 (UPSTREAM CLAIM). La nostra build non è stata eseguita sulla console; il check SDK ha rilevato la tabella 12.70 e il signer riporta firmware version 0x0, che non prova 13.60.
-- EVO registra progressi recenti e preferiti in file testo, non nel database SQLite richiesto dal modello originale. SQLite è presente nel codice BFplayer, ma l'integrazione con toolchain/UI EVO non è compilata.
+- EVO conserva recenti e preferiti come testo. SQLite è ora compilato nel modulo di prova con link parziale. Restano da verificare runtime, VFS, spazio libero e locking del target, migrazioni e dati condivisi tra formati.
 - Il pipeline originale Playwright/Chromium, yt-dlp e FFmpeg non è portabile per presunzione. Il porting del catalogo e dell'acquisizione dipende da autorizzazione, API tecnicamente supportate e runtime locale.
 - Nessun campione prodotto dal downloader è stato ispezionato per codec, profilo, container e audio; estensione .mp4 non è sufficiente. La suite EVO usa test host/fixture, non verifica i media originali Home-Netflix.
 - Il build EVO ha prodotto .ffpfsc tramite MkPFS; FPKG non è dimostrato e l'opzione .pkg non è stata eseguita.

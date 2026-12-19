@@ -37,7 +37,7 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Fase 3 — Integrazione Home-Netflix-PS5
 
-**NOT STARTED.** Conservare il progetto originale. Isolare i moduli nativi, dati e interfaccia del player EVO. Provare presto risoluzione delle modalità e permessi separati, dipendenze del provider, scrittura e spazio per volume. Stabilire build comune e manifest. Registrare ogni riuso GPL. Preparare separatamente il test hardware anticipato di TESTING.md.
+**IN PROGRESS.** Primo nucleo C++17, adattatore del player e posizione SQLite compilati. Regole di scelta e DB testati su host. Verificare ora dipendenze di download, persistenza e spazio, poi integrazione nel ciclo nativo. Verifica hardware anticipata preparata in TESTING.md.
 
 ## Fase 4 — Design system e navigazione
 
@@ -49,7 +49,7 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Fase 6 — Database e libreria locale
 
-**NOT STARTED.** Modellare i campi originali, schema locale, preferiti, cronologia, progressi, copertine, file, migrazioni e recupero. Valutare concretamente SQLite e i moduli BFplayer senza integrare l'intero player. Separare progressi di visione e trasferimenti, persistere i lavori e le copie per volume. Applicare DATA-001/002 fin dallo schema iniziale.
+**IN PROGRESS per la sola posizione, anticipata in Fase 3.** Modellare i campi originali, schema locale, preferiti, cronologia, progressi, copertine, file, migrazioni e recupero. Valutare concretamente SQLite e i moduli BFplayer senza integrare l'intero player. Separare progressi di visione e trasferimenti, persistere i lavori e le copie per volume. Applicare DATA-001/002 fin dallo schema iniziale.
 
 ## Fase 7 — Integrazione player
 
@@ -77,4 +77,4 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Prossimo passo esatto
 
-Proseguire con il modello nativo e il confine EVO di Fase 3 senza attendere il packaging definitivo. L’autorizzazione copre attività locali reversibili, build, test e commit. Push e prove sulla console richiedono ciascuno autorizzazione esplicita.
+Proseguire con le prove di trasferimento e storage di Fase 3 senza attendere il packaging definitivo. L’autorizzazione copre attività locali reversibili, build, test e commit. Push e prove sulla console richiedono ciascuno autorizzazione esplicita.

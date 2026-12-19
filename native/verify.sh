@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Run from WSL. Only the build output is writable in the container.
+set -euo pipefail
+
+evo=$(cd "${1:?Pass the EVO checkout directory}" && pwd -P)
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+image=sha256:e8e3130a2d0a1d630c6e834f54e5569b43b721403fc52a4792ec582d9abf3f66
+revision=e94b9306f3a18f4aef6369e80f11644ea7f53992
+ui=47f4b9868c33264716b2e92922b0d2c9d0f2ab0f
+
+test "$(git -C "$evo" rev-parse HEAD)" = "$revision"
+test "$(git -C "$evo/third_party/ps5-homebrew-ui" rev-parse HEAD)" = "$ui"
+git -C "$evo" diff --exit-code HEAD -- projects/evoplayer/core/include projects/evoplayer/ui
+docker volume inspect evoplayer_ps5_sdk >/dev/null
+docker image inspect "$image" >/dev/null
+mkdir -p "$root/.local/native"
+out=$(mktemp -d "$root/.local/native/build.XXXXXXXX")
+echo "Output: $out"
+
+docker run --rm --pull=never --network=none --read-only --user "$(id -u):$(id -g)" \
+    --tmpfs /tmp:rw,nosuid,size=256m --mount type=volume,src=evoplayer_ps5_sdk,dst=/opt/ps5-payload-sdk,readonly \
+    --mount "type=bind,src=$root/native,dst=/src,readonly" \
+    --mount "type=bind,src=$evo/projects/evoplayer,dst=/evo,readonly" \
+    --mount "type=bind,src=$out,dst=/out" -w /src -i "$image" bash -seu <<'BUILD' 2>&1 | tee "$out/build.log"
+set -o pipefail
+sdk=/opt/ps5-payload-sdk
+ports=$sdk/target/user/homebrew
+flags=(-std=c++17 -Wall -Wextra -Werror -fno-exceptions -fno-rtti -I. -isystem /evo/core/include)
+sources=(media.cpp watch_store.cpp evo_playback.cpp)
+clang++ --version
+# Use only the portable SQLite declaration header with the host runtime.
+mkdir /tmp/headers
+cp "$ports/include/sqlite3.h" /tmp/headers/
+clang++ "${flags[@]}" -isystem /tmp/headers "${sources[@]}" tests/media_test.cpp \
+    -l:libsqlite3.so.0 -o /out/media_test
+/out/media_test /tmp/watch-fixture.sqlite
+for source in "${sources[@]}"; do
+    "$sdk/bin/prospero-clang++" "${flags[@]}" -isystem "$ports/include" \
+        -O2 -c "$source" -o "/out/${source%.cpp}.o"
+done
+llvm-ar rcs /out/libhn_media.a /out/*.o
+llvm-ar t /out/libhn_media.a
+# Resolve SQLite references against the exact target archive, without
+# pretending that a relocatable link proves the app's runtime imports.
+ld.lld -r /out/watch_store.o "$ports/lib/libsqlite3.a" -o /tmp/watch-linked.o
+llvm-nm --undefined-only /tmp/watch-linked.o > /out/watch-imports.txt
+if grep -E '[[:space:]]sqlite3_' /out/watch-imports.txt; then
+    echo "Unresolved SQLite calls" >&2
+    exit 1
+fi
+echo "SQLite target archive: partial link passed"
+sha256sum /out/*.o /out/*.a
+BUILD

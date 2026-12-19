@@ -33,7 +33,7 @@ L'URL originariamente elencato nel master prompt (blackbearreloaded/ps5-homebrew
 | FFmpeg | EVO 7.1.1 minimal; BFplayer 7.0.1; VLC costruisce la propria dipendenza con patch | FFmpeg EVO compilato e installato; ha sostituito il 7.0.1 del volume SDK. Configurazioni e ABI restano distinte |
 | SDL2 | Linkata da EVO/BFplayer con port PS5 | PacBrew; verificare mapping/input nel target |
 | RmlUi/Freetype/HarfBuzz/libass | Dipendenze indicate da EVO/PacBrew | Licenze e subset asset/font da rivedere |
-| SQLite | BFplayer usa sqlite3 e include implementation/schema versionato; EVO e VLC persistono favorite/resume su file testo nel sorgente esaminato | Candidato per DB Home-Netflix; non ancora compilato contro SDK EVO |
+| SQLite | BFplayer usa sqlite3 e include implementation/schema versionato; EVO e VLC persistono favorite/resume su file testo nel sorgente esaminato | Header e archivio PacBrew 3.46.1 usati per il modulo nativo e il link parziale. VFS su console da verificare |
 | Vulkan/RADV/PS5_Vulkan | Build VLC usa albero PS5_Vulkan/RADV specifico | Dipendenze/pin da recuperare; motivo aggiuntivo per non usarlo come baseline iniziale |
 | SDL_kitchensink | Player BFplayer con componenti vendorizzati/patchati | Licenze/avvisi specifici in THIRD_PARTY_NOTICES; da leggere prima del riuso |
 | ps5-payload-websrv loader core | BFplayer notices attribuiscono alcuni moduli del launcher a questo progetto | Non richiesto per Home-Netflix; non includere automaticamente |
@@ -80,3 +80,5 @@ HOST TESTED sul volume Docker `evoplayer_ffmpeg_build`, in sola lettura. `/build
 | SQLite | 3.46.1 | [Pubblico dominio](https://www.sqlite.org/copyright.html). Header sqlite3.h e libsqlite3.a presenti in PacBrew. La presenza non prova il collegamento o il VFS su PS5. |
 
 EVO `scripts/package-app.sh` 444–450 elenca inoltre gli archivi statici applicativi. Metadati .pc osservati per libsmb2 6.1.0, libass 0.17.3 e HarfBuzz 9.0.0. Non confondere gli archivi disponibili con gli oggetti effettivamente inclusi. Prima di distribuire verificare il link, le licenze esatte di ciascun port, le modifiche, gli asset e la possibilità di ricostruire il prodotto. MkPFS contiene LICENSE GPL v3 e rimane strumento host.
+
+In Fase 3 `native/verify.sh` include dall’esterno gli header EVO core/include/evo/interfaces/IPlaybackController.hpp, IStatefulFeature.hpp e core/include/evo/Common.hpp. Non viene importata un’altra copia del player. Il test host usa l’header pubblico SQLite del volume SDK e la libreria Linux 3.45.1 del container. Il target usa l’archivio PacBrew 3.46.1.

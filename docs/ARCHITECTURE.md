@@ -102,3 +102,9 @@ Disegno di destinazione. Ogni riga definisce responsabilità interne e non intro
 ## Confine di distribuzione di D-012
 
 Sorgenti e risorse comuni → compilazione → albero applicativo con manifest e hash → generatori separati exFAT e FPKG. Registrare ELF e FFPFSC di diagnosi quando presenti. Nessun ramo funzionale per formato. Separare volume dei media, configurazione e database dall’albero sostituibile. Identità e accesso ai dati vanno provati per ciascun formato. Evitare scrittori concorrenti incompatibili. Prima di una migrazione preservare una copia recuperabile, rifiutare versioni più recenti non leggibili. Se gli spazi sono isolati, provare un trasferimento supportato e rendere esplicito il limite. Il filesystem dell’immagine non determina i permessi di scrittura dei media.
+
+## Primo modulo nativo di Fase 3
+
+`native/media.hpp` mantiene gli undici campi, con tipo e ID raggruppati in MediaKey. Il tipo originale `tv` richiede la selezione degli episodi. `availability` prende fatti locali e permessi forniti dal chiamante. Restituisce capacità senza indirizzi. RequestStream è una richiesta di risoluzione, non un accesso di rete. Una copia locale deve corrispondere a identità, nome e volume già verificati. Il controllo lessicale sul percorso non risolve symlink né verifica fisicamente il file.
+
+`native/evo_playback.cpp` prepara evo::PlaybackSource solo per una copia accettata. playLocal converte da millisecondi a secondi e invoca IPlaybackController::startPlaybackSource. L’integrazione col ciclo di EVO resta da effettuare. `native/watch_store.cpp` usa una connessione SQLite locale presa in prestito. La tabella hn_watch_v1 associa posizione, durata e stato di fine alla chiave (type,id). L’upsert consente anche il seek indietro. Nessun URL, token o dato di trasferimento nella tabella. Non apre né modifica il DB Python.

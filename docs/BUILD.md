@@ -111,3 +111,21 @@ BUILD VERIFIED per il solo albero EVO esistente. HOST TESTED per il confronto de
 ```
 
 Container isolato con `--network=none --user 1000:1000 --read-only`, checkout montato in /workspace in sola lettura. Uscita separata `.local/exfat-e94b9306/PPSA99039.exfat`, 77 529 088 byte, SHA-256 `1d1850048b7c76f6f7a1edc3b11cf3d524a854225f773d78b885187677bd14e5`. MkPFS verify ha restituito 0 senza rapporto testuale. Un controllo Python separato in lettura ha verificato firma EXFAT, lunghezza, cluster da 65 536 byte, corrispondenza delle due aree di avvio, percorso delle catene FAT o contigue, nomi e contenuto dei 179 file e delle 12 directory contro l’archivio. Nessun montaggio o avvio. Il percorso exFAT è il primo candidato operativo per semplicità di generazione e confronto. La qualifica di release resta aperta.
+
+## Verifica ripetibile del primo modulo nativo
+
+Dalla radice del progetto in Ubuntu WSL, con Docker attivo, checkout EVO della Fase 2 e volume SDK esistente
+
+```sh
+bash native/verify.sh "$HOME/hnps5-phase2-EVO-baseline-local"
+```
+
+Da PowerShell nella stessa root
+
+```powershell
+wsl -d Ubuntu-24.04 --cd ~ --exec bash /mnt/d/PS5_Projects/Home-Netflix-ps5/native/verify.sh hnps5-phase2-EVO-baseline-local
+```
+
+Lo script controlla HEAD e UI, usa l’ID dell’immagine di Fase 2, monta sorgenti e SDK in sola lettura e disabilita la rete nel container. Clang++ C++17 compila ed esegue le fixture. prospero-clang++ produce gli oggetti per il target, llvm-ar crea libhn_media.a. Il collegamento parziale con ld.lld risolve le chiamate SQLite e salva gli altri import in watch-imports.txt. Nessuna generazione automatica di immagini.
+
+Prima verifica con collegamento parziale in `.local/native/build.73gI5PuM/`. SHA-256 libhn_media.a `cafbc40476086dfb71b2df87e2753ac9f14a2ab4b7deb9c3cc0f6ea06ed4b3c5`, identico al primo archivio. Il container non consentiva l’esecuzione da /tmp. Il test host è stato eseguito da /out con DB temporaneo separato, senza modifica delle impostazioni.
