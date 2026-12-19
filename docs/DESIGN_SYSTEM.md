@@ -72,3 +72,7 @@ Specifiche per SCR-012 e SCR-013. Nessuna delle azioni è dichiarata operativa n
 | Gestione | Pausa, Riprendi e Annulla secondo capacità. Distinguere verifica, file danneggiato, unità scollegata, spazio insufficiente e sola lettura. Confermare l’eliminazione indicando titolo, volume e copia. |
 
 Da Impostazioni → Archiviazione selezionare solo destinazioni verificate. Al distacco USB togliere il badge e conservare la riga. Ripristinare il focus sulla stessa azione o sulla prima disponibile dello stesso elemento. Il cambio di stato non deve attivare un altro pulsante sotto il dito. Gestire la scelta di modalità e ogni finestra con DualSense anche senza rete.
+
+## Prima verifica grafica anticipata in Fase 3
+
+Home, Continua a guardare e Download condividono il disegno a 1920×1080, font Inter SemiBold, sfondo a pellicola originale e accento #FF4051. Il focus indica la selezione con contorno o marcatore e variazione di superficie. Le viste distinguono memoria temporanea, archivio illeggibile e lista vuota. I numeri provengono dal DB aperto. Le catture host sono etichettate. L’anteprima non abilita la riproduzione. Restano da realizzare hero editoriale, poster, localizzazione completa, animazione, indicazione con icone di controller, misure a distanza TV, scaling 4K e verifica delle superfici accelerate.

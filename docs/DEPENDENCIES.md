@@ -88,3 +88,20 @@ La sonda spazio usa le API standard di sistema dichiarate dai rispettivi header.
 La coda dei lavori e le posizioni usano la stessa dipendenza SQLite. Il link parziale e il successivo ELF diagnostico includono entrambi gli oggetti. La prova con prospero-clang++ usa -lm, -lc++, -lc++abi e -lpthread, presenti in EVO scripts/build-evoplayer.sh righe 66–83. Il loader dovrà soddisfare le dipendenze dinamiche elencate in BUILD.md. La verifica di locking, sincronizzazione su disco e disponibilità del runtime resta necessaria.
 
 D-018 riusa OpenSSL. In Docker `dpkg-query -W libssl3t64` restituisce 3.0.13-0ubuntu3.18 per Linux AMD64. I test usano libcrypto.so.3 del container con gli header pubblici dell’SDK e le sole chiamate EVP comuni. Nel target si collega libcrypto.a di OpenSSL 3.5.2 già presente in PacBrew. La differenza fra i runtime richiede una prova separata su console. Nessuna installazione aggiuntiva.
+
+### D-019 — dipendenze del profilo applicativo
+
+Revisioni EVO e UI vincolate come sopra. Il profilo usa i blob Application.cpp 9cf0f97e805fbc1162014b0d8bc706fcf41dbd09, ScreenManager.cpp c0c6dbd43727ffd2f51eaa482ce2afc2af2f0591 e StatefulScreen.cpp a72b8665970d70045479c0df6fd1ff3647bf51c7. Input EVO daf652d02d85f8506eabd5181fd76c01b7821b23, Inter-SemiBold.ttf 47f8ab1d68144fc004b310d65d95180d502b449b nel gitlink UI. Le licenze sono annotate in THIRD_PARTY_NOTICES.md.
+
+Versioni da header SDK [SDL2 PS5](https://github.com/ps5-payload-dev/SDL) 2.30.12 e [FreeType](https://freetype.org/license.html) 2.13.2. I riferimenti di origine dei port non provano il commit dei pacchetti binari. Identificazione con sha256sum su PacBrew v0.39.
+
+| Archivio | SHA-256 |
+|---|---|
+| SDL2 | d4d501c7bf27f5e799e55b4a20ae47bb050439e70e83b9523ef8cfd2e6e70723 |
+| freetype | 49ce46bbf653c1edab34d7a905ade453b1e7029eb7af01482bfd8a8fe0b03167 |
+| iconv | 4d32ede7bc29e5087b4bd22ee1728f040b5d14e45a220d77ddbdc6f04b8e0f14 |
+| png16 | 394d54a83d5e8c0e0ddd8cf3cb19b3dfb1bd988c6d90fd587642946555f648a3 |
+| harfbuzz | 75cddfab6b0cd73418be512178435422d4d98f432fd60b8a21a7f5fad55858c1 |
+| sqlite3 | 38662df0bc8403007bf08f89ef3e5394df3d8c7cdcdcf5d3f0325f25ebb40373 |
+| z | 6838f30dd02e47e3fb46ed64b83f38a6067378428616edef38dee76935868d69 |
+| bz2 | f4565fea22b334b64332b5b506feb68e929d80d40e911fa0df2b8b30e3f89e04 |

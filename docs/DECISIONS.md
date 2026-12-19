@@ -65,3 +65,9 @@ Dopo un’interruzione, confrontare con il checkpoint la dimensione sul descritt
 ## D-018 — Verificare i byte senza introdurre un’altra libreria
 
 Usare EVP SHA-256 di OpenSSL già nel profilo EVO. Distinguere riferimento assente o malformato, errore di file, errore della libreria, differenza e corrispondenza. Nessun risultato abilita da solo una copia offline. Il controllo è disponibile come modulo. Il legame tra riferimento affidabile, variante e lavoro persistente resta da realizzare dopo la verifica delle informazioni autorizzate disponibili.
+
+## D-019 — Primo profilo applicativo EVO, locale e separato dalla baseline
+
+Il 19 dicembre 2026 la Fase 3 passa dal solo link diagnostico a una build applicativa. La sequenza standard EVO inizializza anche funzioni che cambiano privilegi e carica servizi estranei alla milestone. Per rispettare i vincoli del progetto usiamo solo il sottoinsieme verificato di ciclo, macchine a stati, router e input. Il generatore Python opera esclusivamente durante la build su un checkout esterno in sola lettura. Le revisioni e il contenuto dei tre sorgenti estratti sono controllati. Una modifica upstream richiede una nuova revisione dei punti di estrazione.
+
+SDL2 e FreeType forniscono la prima uscita grafica. Rimangono da qualificare il percorso GPU HUI/RmlUi, le superfici video e l’integrazione del controller di riproduzione EVO. Il profilo ridotto non definisce l’architettura finale del renderer. Mantenere separati dati, disegno, piattaforma e player. Nessun decoder sostitutivo. Le schermate espongono solo azioni realmente collegate.

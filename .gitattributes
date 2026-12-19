@@ -1,3 +1,4 @@
 # Conservare i byte dell’allegato originale anche con core.autocrlf.
 /docs/MASTER_PROMPT.md -text
 /native/*.sh text eol=lf
+/native/app/*.sh text eol=lf

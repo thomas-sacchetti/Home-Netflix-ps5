@@ -103,12 +103,12 @@ bool DownloadQueue::checkpoint(const PartialFile& file) {
            sqlite3_step(stmt.get()) == SQLITE_DONE && sqlite3_changes(db_) == 1;
 }
 
-bool DownloadQueue::pending(std::vector<PartialFile>& result) const {
+bool DownloadQueue::pending(std::vector<PartialFile>& result, int limit) const {
     result.clear();
     auto stmt = prepare(db_, R"sql(
-        SELECT type,id,volume,etag,committed,total FROM hn_pending_v1 ORDER BY sequence
+        SELECT type,id,volume,etag,committed,total FROM hn_pending_v1 ORDER BY sequence LIMIT ?1
     )sql");
-    if (!stmt) return false;
+    if (!stmt || limit < -1 || sqlite3_bind_int(stmt.get(), 1, limit) != SQLITE_OK) return false;
     std::vector<PartialFile> rows;
     int rc;
     while ((rc = sqlite3_step(stmt.get())) == SQLITE_ROW) {

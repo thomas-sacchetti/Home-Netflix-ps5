@@ -23,3 +23,7 @@ SOURCE VERIFIED al 19 dicembre 2026. Si usano [EVO Player](https://github.com/sa
 ### Esito
 
 EVO è idoneo per iniziare il porting controllato. Prima integrazione locale limitata al modello C++17, alle decisioni di disponibilità e al contratto pubblico del player tramite header esterni fissati. Nessun trapianto del backend, degli add-on, del runtime Web o di un secondo player. Questa valutazione non approva la distribuzione dei binari. Fonte supportata, TLS, muxing, spazio e prestazioni richiedono prove indipendenti prima di abilitare i flussi reali.
+
+## Applicazione del confine di riuso
+
+D-019, SOURCE VERIFIED. Riferimenti a core/src/Application.cpp della revisione fissata, righe 100–135 per l’ABI pad, 283–316 per la macchina a stati, 333–373 per le parti di avvio, 707–775 per la chiusura e 1362–2525 per i punti di dispatch del ciclo. La sequenza hardware completa della riga 419 è esclusa. Anche gli strumenti accessori dello script upstream non sono richiamati. ScreenManager.cpp 12–66, 214–268, 319 e 367–379 e StatefulScreen.cpp alimentano il profilo adattato. L’elenco esatto delle righe è in native/app/profile.py. La macchina di navigazione e la pila sono mantenute, la barra legacy e i suoi servizi restano fuori. EVO ui/src/evo_input.c viene compilato senza modifiche.

@@ -14,8 +14,11 @@
 - Il build package EVO ha escluso BrowserPS5/Web perché assets/bps5 non è presente; lo strumento fetch_browserps5 non è stato eseguito.
 - Il volume Docker evoplayer_ps5_sdk contiene ora FFmpeg 7.1.1 minimal, che ha sostituito FFmpeg 7.0.1 di PacBrew. Volumi non rimossi.
 - Suite host EVO: 300/300 passati; rimangono non verificati Home-Netflix, DualSense su console, riproduzione, rete, prestazioni, FW 13.60 e installazione.
-- Nessun tool globale installato. Nessun push, deploy o test hardware eseguito.
+- Nessun tool globale installato. Push dei sei commit fino a de0db3a completato con autorizzazione. Nessun deploy o test hardware.
 - Risolto il rischio di perdere gli artefatti temporanei con archivio locale verificato su D. La copia è esclusa da Git. Vedere BUILD_BASELINE_EVO.md.
 - D-011 richiede percorsi di rete con TLS verificato, sessioni isolate e autorizzazioni distinte. La modalità di rete di EVO non è sufficiente senza verifica, come documentato in COMPATIBILITY.md. Il profilo minimal privilegia la lettura, da verificare assemblaggio MP4 e recupero dei parziali.
 - Sonda statfs e controllo fstat collegati nel solo ELF diagnostico. L’accesso e la scrittura su interno e USB restano UNVERIFIED. Coda e file si riaprono su host. Mancano il trasferimento autorizzato, l’identificazione stabile di percorso e variante, la disponibilità di riferimenti affidabili per il confronto SHA-256 e la verifica del formato e la riconciliazione automatica all’avvio.
 - D-012 resta da provare tra formati e negli aggiornamenti. Una exFAT interna al contenitore non attesta un’immagine autonoma. La voce UFS2 `.ffpkg` di ShadowMount Plus è distinta dal pacchetto FPKG. La successiva prova separata su EVO ha convalidato i file dell’immagine autonoma sul solo host.
+
+- Risolti i simboli mancanti del link SDL2 in D-019. La build applicativa è un profilo ridotto. La compatibilità fra presentazione SDL e video EVO, il renderer accelerato e la persistenza effettiva restano aperti. Il generatore usa intervalli di righe vincolati ai blob approvati. Nessun aggiornamento automatico della revisione.
+- La vista legge al massimo 512 righe per elenco all’avvio. Il servizio di playback operativo e la provenienza delle varianti e dei relativi digest restano da integrare.

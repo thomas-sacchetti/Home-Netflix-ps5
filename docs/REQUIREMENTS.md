@@ -10,10 +10,10 @@ Questo registro traduce il master prompt in requisiti verificabili senza ridurne
 
 | ID | Requisito | Criterio di accettazione | Stato |
 |---|---|---|---|
-| PLAT-001 | Consegnare un'applicazione multimediale nativa denominata Home-Netflix-PS5 per ambiente homebrew PS5 predisposto dall'utente. | La build usa un runtime/app nativo documentato dalla base selezionata e si avvia nel contesto target senza server locale obbligatorio. | NOT STARTED |
+| PLAT-001 | Consegnare un'applicazione multimediale nativa denominata Home-Netflix-PS5 per ambiente homebrew PS5 predisposto dall'utente. | La build usa un runtime/app nativo documentato dalla base selezionata e si avvia nel contesto target senza server locale obbligatorio. | IN PROGRESS |
 | PLAT-002 | Firmware target 13.60. | La stessa build identificata per commit/toolchain è avviata e verificata su firmware 13.60; documentazione upstream da sola non basta. | HARDWARE TEST PENDING |
 | PLAT-003 | Conservare FPKG come obiettivo finale se tecnicamente supportato, insieme all’immagine exFAT (D-012). | Verificare tipo, strumento, output e avvio per ciascuna build. Valutare indipendentemente i due percorsi senza imporre FPKG alla prima release. | BLOCKED |
-| AUTO-001 | UI, navigazione, libreria, configurazioni, database, cache, cronologia, preferiti, progressi, file e riproduzione funzionano localmente. | Le funzioni locali continuano ad aprirsi e riprodurre file autorizzati senza PC/NAS/server locale. | NOT STARTED |
+| AUTO-001 | UI, navigazione, libreria, configurazioni, database, cache, cronologia, preferiti, progressi, file e riproduzione funzionano localmente. | Le funzioni locali continuano ad aprirsi e riprodurre file autorizzati senza PC/NAS/server locale. | IN PROGRESS |
 | AUTO-002 | Rete/catalogo non sono confusi con offline. | Senza rete l'utente può usare i contenuti locali e vede uno stato esplicito per le funzioni remote. | NOT STARTED |
 | SYS-001 | Prestazioni e robustezza sono misurate, non presunte. | Avvio, fluidità, latenza input, memoria e stabilità hanno misure e host/firmware/build registrati. | NOT STARTED |
 
@@ -40,25 +40,25 @@ Questo registro traduce il master prompt in requisiti verificabili senza ridurne
 | LIB-003 | Supportare importazione, gestione file e spazio quando permessi dalla piattaforma. | Le operazioni validate impediscono path traversal, gestiscono spazio insufficiente e non cancellano contenuti senza conferma UI. | NOT STARTED |
 | DB-001 | Usare database locale (valutare SQLite o storage già supportato). | La console mantiene dati dopo riavvio e l'implementazione documenta percorso, schema, query parametrizzate e backup/recupero supportati. | IN PROGRESS |
 | DB-002 | Supportare preferiti, cronologia, posizione di ripresa, stato visto, impostazioni, cache e trasferimenti. | Operazioni DB e migrazioni hanno test ripetibili su host; persistenza hardware è verificata separatamente. | IN PROGRESS |
-| DB-003 | Garantire scritture sicure e recupero dopo interruzioni. | Corruzione, arresto durante scrittura e upgrade schema sono testati; errori non causano perdita silenziosa dei dati. | NOT STARTED |
+| DB-003 | Garantire scritture sicure e recupero dopo interruzioni. | Corruzione, arresto durante scrittura e upgrade schema sono testati; errori non causano perdita silenziosa dei dati. | IN PROGRESS |
 
 ## UI, schermate e identità grafica
 
 | ID | Requisito | Criterio di accettazione | Stato |
 |---|---|---|---|
-| UI-001 | Costruire UI professionale, originale e cinematografica, non un sito desktop su TV. | Schermate verificabili a distanza TV, gerarchia e target leggibili; nessun asset/logo proprietario copiato. | NOT STARTED |
-| UI-002 | Palette scura nero/antracite con accenti rossi, alto contrasto, tipografia moderna, gradienti e focus evidente. | Token grafici condivisi e review visuale 1080p/4K documentata. | NOT STARTED |
-| UI-003 | Layout scalabile Full HD/4K senza presumere che tutto debba renderizzare nativamente in 4K. | Layout non taglia testo/controlli a 1920×1080 e 3840×2160; budget prestazioni è misurato. | NOT STARTED |
-| UI-004 | Lingua iniziale italiana e predisposizione inglese. | Tutte le stringhe visibili passano dal sistema di localizzazione; switch lingua verificato. | NOT STARTED |
+| UI-001 | Costruire UI professionale, originale e cinematografica, non un sito desktop su TV. | Schermate verificabili a distanza TV, gerarchia e target leggibili; nessun asset/logo proprietario copiato. | IN PROGRESS |
+| UI-002 | Palette scura nero/antracite con accenti rossi, alto contrasto, tipografia moderna, gradienti e focus evidente. | Token grafici condivisi e review visuale 1080p/4K documentata. | IN PROGRESS |
+| UI-003 | Layout scalabile Full HD/4K senza presumere che tutto debba renderizzare nativamente in 4K. | Layout non taglia testo/controlli a 1920×1080 e 3840×2160; budget prestazioni è misurato. | IN PROGRESS |
+| UI-004 | Lingua iniziale italiana e predisposizione inglese. | Tutte le stringhe visibili passano dal sistema di localizzazione; switch lingua verificato. | IN PROGRESS |
 | SCR-001 | Splash con brand, animazione leggera, inizializzazione e gestione errori. | Avvio normale, errore DB/rete e ripetizione inizializzazione mostrano esiti espliciti. | NOT STARTED |
-| SCR-002 | Home con hero, Continua a guardare, Film, Serie TV, aggiunti recentemente, preferiti e carousel. | Sezioni sono basate su dati reali, stati vuoti/errore espliciti e navigabili da controller. | NOT STARTED |
+| SCR-002 | Home con hero, Continua a guardare, Film, Serie TV, aggiunti recentemente, preferiti e carousel. | Sezioni sono basate su dati reali, stati vuoti/errore espliciti e navigabili da controller. | IN PROGRESS |
 | SCR-003 | Film: griglia poster, ordinamento, filtri disponibili, ricerca, stato e dettagli. | Filtri usano solo metadata disponibili e focus resta deterministico durante refresh/empty state. | NOT STARTED |
 | SCR-004 | Serie: copertine, numero stagioni, progresso, stagioni ed episodi. | Mappatura serie-stagione-episodio segue i dati originali e i casi senza metadata. | NOT STARTED |
 | SCR-005 | Dettaglio film con backdrop, poster, informazioni disponibili, riproduci/riprendi, preferiti, stato e gestione file locale. | Pulsanti sono abilitati solo quando azione e file/stato esistono. | NOT STARTED |
 | SCR-006 | Dettaglio serie con stagioni, descrizioni disponibili, durata se nota, stato visto, ultimo/next episode. | Navigazione e ordine episodio rispettano metadata; durata/descrizione assente non viene inventata. | NOT STARTED |
 | SCR-007 | Ricerca con tastiera virtuale DualSense, risultati dinamici, categorie, caricamento, empty/error e cronologia opzionale. | Input controller-only, richieste cancellabili o gestite, distinzione film/serie e fonte visibile. | NOT STARTED |
-| SCR-008 | Libreria con contenuti locali, film/serie, preferiti, cronologia, Continua a guardare, import e spazio. | Vista locale funzionante senza rete; azioni non supportate non sono mostrate come operative. | NOT STARTED |
-| SCR-009 | Trasferimenti con coda, progresso, stato, errori, annullamento/ripresa ove supportati e spazio disponibile. | UI riflette stati reali del transfer manager e non inventa cancellazione/ripresa. | NOT STARTED |
+| SCR-008 | Libreria con contenuti locali, film/serie, preferiti, cronologia, Continua a guardare, import e spazio. | Vista locale funzionante senza rete; azioni non supportate non sono mostrate come operative. | IN PROGRESS |
+| SCR-009 | Trasferimenti con coda, progresso, stato, errori, annullamento/ripresa ove supportati e spazio disponibile. | UI riflette stati reali del transfer manager e non inventa cancellazione/ripresa. | IN PROGRESS |
 | SCR-010 | Player full-screen con controlli, seek/timeline, tracce, resume, next episode e gestione errori. | Ogni controllo riflette capacità del player, tracce reali e seek misurato; overlay si nasconde e riappare correttamente. | NOT STARTED |
 | SCR-011 | Impostazioni: lingua, aspetto, playback, storage, cache, rete supportata, versione, diagnostica e licenze. | Ogni voce modificabile è persistita e riaperta; opzioni non implementate sono chiaramente disabilitate o assenti. | NOT STARTED |
 
@@ -66,9 +66,9 @@ Questo registro traduce il master prompt in requisiti verificabili senza ridurne
 
 | ID | Requisito | Criterio di accettazione | Stato |
 |---|---|---|---|
-| PAD-001 | Ogni schermata è operabile senza mouse/tastiera fisica. | Matrice controller-only copre flussi primari e secondari, tastiera virtuale e player. | NOT STARTED |
-| PAD-002 | Gestire D-pad, stick, focus, conferma/indietro, scrolling, sezioni, player, feedback e memoria focus. | Nessun controllo è irraggiungibile; back path coerente; focus resta visibile dopo caricamenti, dialog e ritorno dal player. | NOT STARTED |
-| PAD-003 | Evitare focus perso, doppia attivazione, scroll incontrollato e blocchi. | Test di input tenuto, ripetizione, rapida pressione, schermata vuota/loading e dialog superati. | NOT STARTED |
+| PAD-001 | Ogni schermata è operabile senza mouse/tastiera fisica. | Matrice controller-only copre flussi primari e secondari, tastiera virtuale e player. | IN PROGRESS |
+| PAD-002 | Gestire D-pad, stick, focus, conferma/indietro, scrolling, sezioni, player, feedback e memoria focus. | Nessun controllo è irraggiungibile; back path coerente; focus resta visibile dopo caricamenti, dialog e ritorno dal player. | IN PROGRESS |
+| PAD-003 | Evitare focus perso, doppia attivazione, scroll incontrollato e blocchi. | Test di input tenuto, ripetizione, rapida pressione, schermata vuota/loading e dialog superati. | IN PROGRESS |
 | MED-001 | Riutilizzare un player PS5 nativo disponibile, non creare decoder video da zero. | La base selezionata avvia media locale mediante player integrato nella stessa app senza server esterno. | IN PROGRESS |
 | MED-002 | Valutare H.264, HEVC, VP9, AV1, AAC, AC3, EAC3, MP4, MKV e ulteriori formati sulla build concreta. | Matrice codec/container/profilo/risoluzione/audio con esito hardware, software o unsupported e log allegati. | NOT STARTED |
 | MED-003 | Verificare audio/video sync, seek, sottotitoli, tracce, memoria, durata, FHD/4K e HDR ove supportati. | Tutte le capacità hanno test per campione autorizzato e durata/firmware registrati; nessuna garanzia extrapolata. | NOT STARTED |
@@ -82,7 +82,7 @@ Questo registro traduce il master prompt in requisiti verificabili senza ridurne
 | NFR-002 | Limitare allocazioni, thread grafico bloccato, leak e risorse non rilasciate. | Profilo di memoria e sessioni prolungate registrano picchi, errori e recovery. | NOT STARTED |
 | SEC-001 | Validare input, percorsi, path traversal, TLS, timeout, credenziali e dati. | Casi malformati e di rete interrotta rifiutati/gestiti; verifiche TLS restano attive. | NOT STARTED |
 | SEC-002 | Gestire file corrotti, spazio insufficiente, eccezioni e log senza segreti. | Errori sono visibili, non terminano l'intera app in modo non controllato e non esfiltrano credenziali nei log. | NOT STARTED |
-| BUILD-001 | Usare build riproducibile e toolchain documentata dalla revisione base. | Comando, revisioni, dipendenze, OS/compiler e output registrati; build baseline prima di modifiche ampie. | BUILD VERIFIED (baseline EVO e archivio nativo, app completa in sospeso) |
+| BUILD-001 | Usare build riproducibile e toolchain documentata dalla revisione base. | Comando, revisioni, dipendenze, OS/compiler e output registrati; build baseline prima di modifiche ampie. | BUILD VERIFIED (baseline, archivio nativo e profilo applicativo ELF, app completa in sospeso) |
 | TEST-001 | Distinguere host, build e hardware. | Ogni risultato ha commit, toolchain, host/firmware e classificazione; nessuna inferenza tra livelli. | IN PROGRESS |
 | LIC-001 | Prima di riuso, leggere licenze, copyright, notices, submodules, asset/font e obblighi transitivi. | Registro revisioni e licenze completo per ogni componente incluso; notices mantenuti. | IN PROGRESS |
 | DOC-001 | Mantenere documentazione persistente e riprendibile tra sessioni. | Master, requisiti, roadmap, stato, decisioni, build, test e dipendenze aggiornati a ogni fase. | IN PROGRESS |
@@ -120,7 +120,7 @@ D-011 e D-012 integrano i requisiti precedenti. Lo stato riguarda la funzione co
 | STO-002 | Configurare la destinazione e mantenere la libreria persistente. | La scelta sopravvive al riavvio e vale per nuovi lavori. Rimozione, sostituzione e ricollegamento USB rispettano l’identità del volume senza cancellare o spostare dati. | NOT STARTED |
 | STO-003 | Gestire spazio ed errori di scrittura. | Controllare disponibilità e prenotazioni prima e durante i trasferimenti. Disco pieno, spazio ignoto, permessi negati o scritture corte non producono copie pronte né corrompono file esistenti. | IN PROGRESS |
 | SCR-012 | Dettagli film ed episodio con azioni contestuali. | Verificare Riproduci in streaming, Scarica, Riproduci offline, Aggiungi alla mia lista e Continua a guardare con DualSense per ogni stato e permesso. | NOT STARTED |
-| SCR-013 | Sezione Download e indicatori offline. | Da navigazione principale aprire coda, stagioni, errori, copie, spazio e controlli. Badge accessibili e coerenti tra poster, dettagli, libreria ed episodi anche dopo distacco USB. | NOT STARTED |
+| SCR-013 | Sezione Download e indicatori offline. | Da navigazione principale aprire coda, stagioni, errori, copie, spazio e controlli. Badge accessibili e coerenti tra poster, dettagli, libreria ed episodi anche dopo distacco USB. | IN PROGRESS |
 | ARCH-001 | Isolare catalogo, risoluzione autorizzata, player, download, storage, dati, libreria e UI. | Testare i confini con fixture. Il player riceve una sorgente convalidata, la UI ignora URL e segreti, l’offline non richiede provider né server esterno. | IN PROGRESS |
 | DIST-002 | Produrre un’immagine applicativa exFAT autonoma come obiettivo ufficiale. | Validare filesystem, radice, manifest e hash contro la build. Valutarla per prima release se più semplice da generare e verificare. Test di avvio separato. | NOT STARTED |
 | DIST-003 | Mantenere FPKG come obiettivo ufficiale finale indipendente. | Identificare strumento e formato effettivo, verificare integrità e avvio consentito separatamente. Il suo stato non blocca un’altra release qualificata. | NOT STARTED |
@@ -133,3 +133,5 @@ D-011 e D-012 integrano i requisiti precedenti. Lo stato riguarda la funzione co
 Per la Fase 3 il modello, le regole di scelta e la persistenza della posizione hanno prove parziali su fixture. Lo stato IN PROGRESS non comprende la rete reale, l’apertura dal ciclo applicativo, la sincronizzazione durante il playback o la persistenza su console. Vedere TESTING.md.
 
 Per DL-001…005 e STO-001/003 le prove riguardano calcolo, risposte simulate, verifica del volume e spazio su host, riapertura della coda SQLite e controlli della lunghezza e del digest SHA-256 con riferimenti sintetici. Un ELF diagnostico collega i moduli. Restano aperti la risoluzione delle stagioni dalla fonte, gli esiti per episodio, i trasferimenti reali, la provenienza del riferimento per variante e la verifica del formato, il riavvio dell’app e le prove dei volumi su console.
+
+D-019 introduce il profilo applicativo parziale. Home, consultazione di visioni e download e navigazione sono HOST TESTED su fixture, vedere TESTING.md. La conferma apre un elenco. La riproduzione, la gestione dei lavori e la verifica su hardware restano aperte.

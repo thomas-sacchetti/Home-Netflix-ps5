@@ -36,8 +36,12 @@ Dettagli e limiti sono in `ARCHITECTURE.md`, `DEPENDENCIES.md` e `COMPATIBILITY.
 | DL-001, DL-002, DL-003, DL-004 | Le route originali avviano lavori per film, episodi e stagione. Restano da collegare la fonte, il trasferimento, i comandi e il controllo dei file all’avvio. | IN PROGRESS, coda SQLite ordinata e riaperta, stime e regole di ripresa HOST TESTED su fixture |
 | DL-005, DL-006 | Verifica di completezza e compatibilità, visione senza servizi remoti e rimozione selettiva. L’estensione MP4 non basta. | DL-005 IN PROGRESS, lunghezza e SHA-256 su host con riferimenti sintetici. DL-006 NOT STARTED |
 | STO-001, STO-002, STO-003 | Da cartelle host a volumi interni/USB selezionabili dopo prove di spazio, permessi e persistenza. | STO-001/003 IN PROGRESS, sonda collegata in ELF e spazio su host. STO-002 NOT STARTED. HARDWARE TEST PENDING |
-| SCR-012, SCR-013 | Dettagli a doppia modalità, lista, ripresa e Download con badge offline. | NOT STARTED |
+| SCR-012, SCR-013 | Dettagli a doppia modalità, lista, ripresa e Download con badge offline. | SCR-012 NOT STARTED, SCR-013 IN PROGRESS per consultazione della coda |
 | DIST-002, DIST-003, DIST-004, DIST-005, BUILD-002 | Staging comune, immagine exFAT e pacchetto FPKG indipendenti. ELF e FFPFSC prodotti in Fase 2. Successiva exFAT autonoma EVO verificata su host. | NOT STARTED per la release Home Netflix |
 | DATA-001, DATA-002 | Dati fuori dall’immagine, prove tra formati e aggiornamenti senza perdita. | NOT STARTED |
 
 Le evidenze sui sorgenti e le condizioni sospese sono in [COMPATIBILITY.md](COMPATIBILITY.md).
+
+### D-019 — integrazione nel ciclo
+
+PLAT-001, AUTO-001 e BUILD-001 hanno un ELF applicativo locale BUILD VERIFIED. UI-001…004, PAD-001…003, SCR-002/008/009/013 e DB-001…003 sono parzialmente coperti dalle prove host. Si consultano posizioni e coda, con limiti espliciti in TESTING.md. MED-001 resta aperto. Nessun avvio video o comando di trasferimento nella prima build.

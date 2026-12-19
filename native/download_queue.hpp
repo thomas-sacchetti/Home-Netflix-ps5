@@ -16,7 +16,8 @@ public:
     bool initialize();
     bool enqueue(const std::vector<RemoteAccess>& items, const std::string& volume);
     bool checkpoint(const PartialFile& file);
-    bool pending(std::vector<PartialFile>& result) const;
+    // A non-negative limit reads a prefix for the TV view only.
+    bool pending(std::vector<PartialFile>& result, int limit = -1) const;
 
 private:
     sqlite3* db_;

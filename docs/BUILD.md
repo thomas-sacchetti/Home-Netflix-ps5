@@ -162,3 +162,25 @@ Stesso comando WSL della quarta prova eseguito dalla radice del progetto. Uscita
 |---|---:|---|
 | integrity.o | 2 848 | `eeaa032f77264c42d5031846b88a85b57acef500c40a58b904a9630f6029a492` |
 | link_probe.elf | 10 213 904 | `e6b3fdcfc7cf96f64001bbd58b6fa32a02ef6bb333aa53686ae0eb0efa13a84f` |
+
+## Prima build applicativa Home-Netflix-PS5
+
+Il 19 dicembre 2026 eseguito in WSL dalla radice del progetto con la stessa immagine e lo stesso SDK delle verifiche precedenti.
+
+```bash
+bash native/verify.sh "$HOME/hnps5-phase2-EVO-baseline-local"
+```
+
+Dopo le quattro prove del nucleo lo script esegue native/app/build.sh nel container senza rete. Python genera il profilo temporaneo, Clang compila l’app host e prospero-clang++ collega il programma target con il backend SDL2. Il tentativo build.XITpZP1f ha superato i test host, poi ha segnalato 11 riferimenti mancanti. Aggiunti al link libiconv, SceKeyboard e SceImeDialog già presenti nell’SDK ed elencati dal Makefile EVO. Nessun simbolo fittizio. Seconda esecuzione terminata con codice 0.
+
+In `.local/native/build.lpyMmNDU/`, build.log, app-info.txt, app-symbols.txt, Inter-LICENSE.txt e gli artefatti rimangono esclusi da Git.
+
+| Artefatto | SHA-256 |
+|---|---|
+| Home-Netflix-PS5.elf, 10 907 824 byte | `5d4a9d499579314f38002dfcfebffe5fd3f72e07ec4ab3334cb4296545eb3020` |
+| home.png | `63fbf9ee7401519f59d48c85decd6a840351c58f578510542cc9625c758b8639` |
+| downloads.png | `9e0d572f69018a8b54862de98240d012320387b382402f8cc57a0311031f2e10` |
+| libhn_media.a | `aad1952cf1a570e992b1106a284f18ceaf285cd17632019fe3066e3a5ace233a` |
+| link_probe.elf | `f0d0cd54c7603d6ea35e47286b2ef484fabf2b2313284420f931a7088080116b` |
+
+BUILD VERIFIED per il nuovo ELF64 x86-64 PIE. Verifiche con llvm-readelf -h -d, llvm-nm --demangle --defined-only e Get-FileHash. L’ELF diagnostico resta distinto da quello applicativo. Nessuna conversione, installazione, immagine exFAT o FPKG del fork in questa prova.

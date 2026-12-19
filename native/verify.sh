@@ -11,6 +11,8 @@ ui=47f4b9868c33264716b2e92922b0d2c9d0f2ab0f
 test "$(git -C "$evo" rev-parse HEAD)" = "$revision"
 test "$(git -C "$evo/third_party/ps5-homebrew-ui" rev-parse HEAD)" = "$ui"
 git -C "$evo" diff --exit-code HEAD -- projects/evoplayer/core/include projects/evoplayer/ui
+git -C "$evo/third_party/ps5-homebrew-ui" diff --exit-code HEAD -- third_party/fonts
+test "$(git -C "$evo" rev-parse HEAD:third_party/ps5-homebrew-ui)" = "$ui"
 docker volume inspect evoplayer_ps5_sdk >/dev/null
 docker image inspect "$image" >/dev/null
 mkdir -p "$root/.local/native"
@@ -18,6 +20,7 @@ out=$(mktemp -d "$root/.local/native/build.XXXXXXXX")
 echo "Output: $out"
 
 docker run --rm --pull=never --network=none --read-only --user "$(id -u):$(id -g)" \
+    --mount "type=bind,src=$evo/third_party/ps5-homebrew-ui/third_party/fonts,dst=/fonts,readonly" \
     --tmpfs /tmp:rw,nosuid,size=256m --mount type=volume,src=evoplayer_ps5_sdk,dst=/opt/ps5-payload-sdk,readonly \
     --mount "type=bind,src=$root/native,dst=/src,readonly" \
     --mount "type=bind,src=$evo/projects/evoplayer,dst=/evo,readonly" \
@@ -79,4 +82,5 @@ llvm-readelf -h -d /out/link_probe.elf > /out/elf-info.txt
 llvm-nm --undefined-only /out/link_probe.elf > /out/elf-imports.txt
 echo "Target ELF linked (not executed)"
 sha256sum /out/*.o /out/*.a /out/link_probe.elf
+source /src/app/build.sh
 BUILD

@@ -7,7 +7,7 @@ Ultimo aggiornamento: 2026-12-19
 - Fase 0, audit iniziale e documentazione: COMPLETATA.
 - Fase 1 completata per la scelta della baseline. EVO è la base tecnologica del porting. Idoneità delle singole integrazioni e compatibilità hardware restano da verificare.
 - Fase 2, build di riferimento EVO: COMPLETATA — BUILD VERIFIED per il commit e94b9306f3a18f4aef6369e80f11644ea7f53992; suite host 300/300 superata.
-- Fase 3 IN PROGRESS. Modello, selezione, posizione di visione, spazio, stima, coda, lunghezza e SHA-256 del file riaperto HOST TESTED su dati sintetici. Quattro prove host passate. ELF diagnostico BUILD VERIFIED con SQLite, OpenSSL e adattatore compilato contro gli header EVO. Manca l’eseguibile applicativo completo di Home-Netflix-PS5.
+- Fase 3 IN PROGRESS. Modello, selezione, posizione di visione, spazio, stima, coda, lunghezza e SHA-256 del file riaperto HOST TESTED su dati sintetici. Quattro prove del nucleo superate. ELF diagnostico BUILD VERIFIED con SQLite, OpenSSL e adattatore compilato contro gli header EVO. D-019 produce Home-Netflix-PS5.elf con il ciclo EVO adattato e le prime tre viste. Cinque prove host passate. Nessun player operativo in questa build.
 - D-011 e D-012 approvate dopo il master. Streaming diretto, download offline, storage interno/USB e due formati ufficiali exFAT e FPKG sono requisiti cumulativi. Vedere REQUIREMENTS.md, COMPATIBILITY.md e TESTING.md. Nessuna funzionalità acquisita per effetto della sola approvazione.
 - Verifica hardware PS5/FW 13.60: HARDWARE TEST PENDING.
 
@@ -16,11 +16,13 @@ Ultimo aggiornamento: 2026-12-19
 - Branch attiva: codex/ps5-phase0-audit, confermata dall'utente e da git branch --show-current.
 - Remote: origin → https://github.com/thomas-sacchetti/Home-Netflix-ps5.git.
 - Il riferimento origin/master era `91bcb49f58eb4ef32e83cd236c52a3a14051b3a0` durante l’audit. Alla ripresa, `git ls-remote --heads origin refs/heads/codex/ps5-phase0-audit refs/heads/master` ha restituito solo master a `dda7eb6bfe8599f079fb821c5bbeb40f13d1c5ea`. Il branch locale parte dal primo commit. Nessun merge.
-- Checkpoint Fasi 0–2 `d9a4d0599b1eed1d001f99f77130a2713ac8952d`. Archivio `.local/` su D escluso da Git. Primo nucleo nativo `2d04cd6`. Sonda di spazio e ripresa `acb6459`. Coda SQLite `8610c2d`. Primo ELF diagnostico `b109956`. Usare `git log -6 --oneline` per includere l’ultimo checkpoint.
+- Checkpoint Fasi 0–2 `d9a4d0599b1eed1d001f99f77130a2713ac8952d`. Archivio `.local/` su D escluso da Git. Primo nucleo nativo `2d04cd6`. Sonda di spazio e ripresa `acb6459`. Coda SQLite `8610c2d`. Primo ELF diagnostico `b109956`. Verifica SHA-256 `de0db3a`.
 - Il branch è stato creato dall’utente. Il sandbox può richiedere autorizzazione per operazioni su .git nonostante i permessi ereditati. Valutare ogni sessione.
 - Configurazione effettiva letta in config.toml: network_access=true, sandbox_mode=workspace-write e approval_policy=on-request. GitHub ha risposto ai probe remoti quando è stata approvata la richiesta di rete; il probe nel sandbox standard aveva dato errore DNS/thread.
 - L'utente ha riferito di aver aperto VS Code direttamente nella cartella del progetto; non è stato necessario modificare impostazioni di editor.
-- Nessun push, merge, deploy o rilascio.
+- Il 19 dicembre 2026 l’utente ha autorizzato esclusivamente il push dei sei commit da `d9a4d05` a `de0db3a`. Verificati 106 oggetti di contenuto su 39 percorsi, inclusi gli stati intermedi, e i messaggi dei sei commit. I due riscontri della scansione sono le esclusioni *.session e *.session-journal. Nessun segreto, binario, temporaneo o log rilevato negli oggetti da inviare. `.local/` ignorata.
+- Eseguito `git -c push.followTags=false push --porcelain --recurse-submodules=no origin de0db3a4f65f50cc36ca61586c94dbb2b07239cd:refs/heads/codex/ps5-phase0-audit`. Subito dopo, `git ls-remote --heads origin refs/heads/codex/ps5-phase0-audit refs/heads/master` e `git rev-parse HEAD` concordavano su `de0db3a4f65f50cc36ca61586c94dbb2b07239cd` per il branch di sviluppo. `git rev-list --left-right --count HEAD...origin/codex/ps5-phase0-audit` ha restituito 0 e 0.
+- Il nuovo README dell’utente su master è preservato, blob `f351fd0cdc2e99c10df0423b4f05c7e9a0bfc664`. Prima e dopo il push master puntava a `dda7eb6bfe8599f079fb821c5bbeb40f13d1c5ea`. Il branch di sviluppo contiene la versione del README dei sei commit. Preservare il testo dell’utente in una futura riconciliazione. Nessuna modifica alla descrizione GitHub, nessun merge, force push, deploy o rilascio. Ulteriori commit solo locali fino a nuova autorizzazione.
 
 ## Repository originale
 
@@ -57,13 +59,13 @@ EVO è la baseline primaria host. BFplayer contribuisce un riferimento verificab
 - AGENTS.md reso obbligatorio per la consultazione del master, requisiti, roadmap, stato, decisioni e dipendenze.
 - ROADMAP, DESIGN_SYSTEM, FEATURE_MATRIX, TESTING, ARCHITECTURE, BUILD, DEPENDENCIES, COMPATIBILITY, DECISIONS, KNOWN_ISSUES e THIRD_PARTY_NOTICES aggiornati per riflettere la revisione dei sorgenti e i limiti verificati.
 - Sorgenti community ispezionati senza integrazione. Alcuni claim hardware restano upstream claim.
-- Baseline EVO compilata e impacchettata; suite host eseguita. In Fase 3 è stato compilato separatamente un primo modulo del fork.
+- Baseline EVO compilata e impacchettata; suite host eseguita. In Fase 3 è stato compilato separatamente un primo modulo del fork. Il nuovo profilo applicativo è documentato in BUILD.md. Verificati su host i percorsi Home, Continua a guardare e Download. I commit successivi a de0db3a sono solo locali, consultabili con `git log --oneline de0db3a..HEAD`.
 
 ## Prossimi passi e blocchi
 
 1. Archivio locale Fasi 0–2 in `.local/baseline-e94b9306/`, 190 file ricontrollati. Immagine EVO autonoma in `.local/exfat-e94b9306/`, 179 file e 12 directory coincidenti con lo staging. Dettagli e hash in BUILD.md. Docker 29.10.2 riavviato, VHD Ubuntu su C e Docker su D. Prima delle copie circa 501 GiB disponibili su D.
 2. Valutazione iniziale conclusa in EVO_AUDIT.md. D-013 definisce il limite di riuso. Inventario FFmpeg in DEPENDENCIES.md. Il registro contiene 82 ID univoci e tutti i 26 requisiti aggiunti hanno riferimenti nella matrice e nei test.
-3. Riprendere in WSL con `bash native/verify.sh "$HOME/hnps5-phase2-EVO-baseline-local"`. Ultimi artefatti e log in `.local/native/build.omeGlPKW/` su D, hash in BUILD.md. Il confronto SHA-256 ha rilevato un byte alterato senza variazioni di lunghezza. In Fase 3 occorre associare variante e riferimenti affidabili ai lavori e collegare il modulo al ciclo di EVO. Per le prove reali servono un percorso di accesso autorizzato e supportato dalla fonte e una verifica separata su console. Licenze di distribuzione ancora da chiudere.
+3. Riprendere in WSL con `bash native/verify.sh "$HOME/hnps5-phase2-EVO-baseline-local"`. Ultimi artefatti e log in `.local/native/build.lpyMmNDU/` su D, hash in BUILD.md. Il confronto SHA-256 ha rilevato un byte alterato senza variazioni di lunghezza. In Fase 3 occorre associare variante e riferimenti affidabili ai lavori e collegare la sessione del player al ciclo di EVO. Per le prove reali servono un percorso di accesso autorizzato e supportato dalla fonte e una verifica separata su console. Licenze di distribuzione ancora da chiudere.
 4. Hardware 13.60, DualSense, rete, codec, storage persistente, prestazioni e formato installabile richiedono prove specifiche; nessuna verifica hardware è attualmente in corso.
 
 ## Registro storico della pausa del 19 dicembre 2026
