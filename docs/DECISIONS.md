@@ -1,0 +1,47 @@
+# Decisioni tecniche
+
+## D-001 — Mantenere intatti backend e frontend originali durante la valutazione nativa
+Stato: ACCETTATA. Il repository originale resta fonte di comportamento e dati; le modifiche native avvengono a fasi e senza riscrivere il backend prima della necessità tecnica documentata.
+
+## D-002 — Non sviluppare un decoder da zero
+Stato: ACCETTATA. Valutare il player integrato nella base PS5 scelta; non combinare stack decoder completi per default.
+
+## D-003 — EVO Player è la baseline primaria per la prima build
+Stato: BUILD VERIFIED COME BASELINE HOST; NON DEFINITIVA PER HOME-NETFLIX. Sorgente e94b9306f3a18f4aef6369e80f11644ea7f53992, app .ffpfsc e submodule UI esatti sono stati compilati; suite host 300/300. Restano da verificare integrazione Home-Netflix, licenze transitive, FW 13.60 e hardware.
+
+## D-004 — Riutilizzare BFplayer in modo selettivo
+Stato: PROVVISORIA. Sorgente ad3bdc9d7742606913701dac035f29e2ab49b080 contiene CMake bfplayer_core, moduli scanner/library e implementation SQLite versionata. L'app player è un progetto integrato SDL/FFmpeg; non importarla interamente in EVO. Misurare prima compatibilità C++20, ABI, licenza e test.
+
+## D-005 — Non presumere FPKG
+Stato: ACCETTATA. Distinguere .ffpfsc, .pkg, output directory e ELF. La preferenza FPKG resta subordinata a prova di build e installazione nell'ambiente target.
+
+## D-006 — Isolare la fonte ed eseguire solo integrazioni autorizzate
+Stato: ACCETTATA. Conservare fonte/configurazione e semantica originali; nessun fallback silenzioso, bypass o estrazione non autorizzata.
+
+## D-007 — Non integrare repo community prima della baseline
+Stato: ACCETTATA. I checkout EVO/VLC/BFplayer restano in cartella temporanea. Prima si compila la base, poi si decidono confini, file riusabili e licenze.
+
+## D-008 — Usare la toolchain container documentata di EVO su Windows
+Stato: BUILD VERIFIED. WSL2/Docker Desktop e l'immagine Ubuntu 24.04 sono stati verificati; Clang/LLVM/LLD18.1.3, SDK v0.42, PacBrew v0.39 e FFmpeg 7.1.1 minimal hanno completato il build. Nessun tool host globale è stato installato.
+
+## D-009 — Submodule UI deve corrispondere al gitlink EVO
+Stato: VERIFICATA. Commit richiesto e compilato 47f4b9868c33264716b2e92922b0d2c9d0f2ab0f; README e LICENSE confermano GPL-3.0-or-later / GPL versione 3. La review di asset e dipendenze transitive resta aperta.
+
+## D-010 — Eseguire i build sensibili ai timestamp su filesystem Linux
+Stato: ACCETTATA PER RIPRODUCIBILITÀ. Sul bind mount Windows i comandi upstream tar e cp -a sono falliti tentando di preservare timestamp. I sorgenti esatti sono stati compilati senza patch su una copia temporanea WSL ext4, come UID proprietario del checkout, riutilizzando i volumi SDK/FFmpeg esistenti. Dettagli e limiti in BUILD_BASELINE_EVO.md.
+
+## D-011 — Streaming diretto e download offline
+
+Approvata dall’utente dopo la Fase 2. Integra i §§ 7–17 e 22 del master senza modificarne il testo. MODE-001…003, STR-001…004, DL-001…006, STO-001…003, SCR-012/013 e ARCH-001 ampliano CAT, ACQ, LIB e MED. EVO è la base tecnologica. Ogni operazione remota richiede il supporto e l’autorizzazione della fonte originale. Streaming, download e fruizione offline hanno permessi distinti.
+
+Una copia valida ha precedenza nella scelta automatica. La scelta esplicita resta vincolante. Posizione di visione per tipo e ID indipendente dalla percentuale di trasferimento. La libreria e la riproduzione offline consentita devono funzionare senza servizi remoti.
+
+## D-012 — Due obiettivi di distribuzione indipendenti
+
+Approvata dall’utente dopo la Fase 2. Integra D-005, PLAT-003 e i §§ 3, 15, 22 del master con DIST-002…005, BUILD-002 e DATA-001/002. Una base e un albero applicativo comune alimentano sia l’immagine exFAT sia il pacchetto FPKG. Valutare prima exFAT quando più semplice. FPKG resta un obiettivo finale e la sua disponibilità non condiziona l’altro formato. ELF e FFPFSC sono utili per sviluppo e verifica.
+
+I dati utente vivono fuori dall’immagine sostituibile. Condivisione tra formati subordinata a identità, permessi e compatibilità dello schema. Proteggere gli aggiornamenti anche se la condivisione non è possibile. Le dichiarazioni di ShadowMount Plus richiedono riscontri distinti per formato, build e firmware.
+
+## D-013 — Confine iniziale di EVO
+
+Accettata per lo sviluppo locale sulla base di [EVO_AUDIT.md](EVO_AUDIT.md). Usare il contratto C++17 di EVO alla revisione fissata da checkout esterno, con dipendenze in sola lettura. Riutilizzare il router e il kit di EVO nelle fasi visuali. Evitare import integrali, doppi decoder e dipendenze Web. Prima di abilitare richieste reali risolvere TLS e autorizzazioni. Prima della distribuzione completare la verifica di licenze e asset. Questa decisione precisa D-003 e D-007 dopo la baseline.

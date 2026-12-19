@@ -1,0 +1,113 @@
+# Preparazione Windows e build baseline
+
+## Stato verificato al 19 dicembre 2026
+
+- Windows AMD64, Git 2.51.0, Python, Node.js e launcher WSL sono disponibili secondo l'utente. Docker Desktop 4.103.0 è riferito dall'utente.
+- Git Bash è installato in C:\Program Files\Git\bin\bash.exe; il comando bash.exe non è nel PATH corrente.
+- WSL2 Ubuntu-24.04 / Ubuntu 24.04.5 LTS è stato verificato; l'integrazione Docker dentro WSL funziona.
+- Docker Engine 29.10.2 Linux AMD64 e Docker Compose v5.8.1 sono stati verificati. Docker Desktop non è esposto nel PATH PowerShell e non serve per i comandi sotto, eseguiti da WSL.
+- Prima del packaging erano liberi 22,123,954,176 byte su C: e 537,917,603,840 byte su D:. Il daemon Docker vede circa 16.3 GB RAM.
+- Nessun compiler/toolchain globale è stato installato. Il percorso usa l'immagine Docker pin-nata della revisione EVO.
+
+La revisione candidata per la baseline è EVO Player e94b9306f3a18f4aef6369e80f11644ea7f53992. Le istruzioni seguenti sono riferite ai file docs/build/building.md e docs/build/packaging.md di quel commit, non al Dockerfile Python di Home-Netflix.
+
+## Prerequisiti richiesti dal percorso EVO documentato
+
+| Componente | Necessità | Dettaglio |
+|---|---|---|
+| Windows 10 21H2 o Windows 11 | Necessario | L'autore documenta host Windows con WSL2 |
+| WSL2 | Necessario per il percorso Windows documentato | Backend WSL2 di Docker Desktop |
+| Ubuntu 24.04 LTS | Ambiente consigliato e versione del container di build | La toolchain/container EVO è Ubuntu 24.04; la distro utente WSL è utile per VS Code e diagnosi, mentre Docker esegue il proprio container |
+| Docker Desktop for Windows | Necessario per il percorso riproducibile EVO su Windows | Selezionare il backend WSL2 e abilitarne l'integrazione |
+| Git for Windows + Git Bash | Previsto dalle istruzioni host upstream | Git e Git Bash risultano installati; Git Bash non è nel PATH. I comandi docker compose riportati sotto possono essere eseguiti da PowerShell senza aggiungere una shell al PATH |
+| Spazio disco libero | Necessario | Upstream indica circa 25 GB per immagine, SDK, FFmpeg e build tree |
+| Risorse Docker | Necessario | Upstream suggerisce almeno 4 CPU e 8 GB RAM |
+| PS5 durante la build | Non necessaria | Necessaria solo per verifiche hardware successive |
+
+### Toolchain nel container; non installarli globalmente su Windows
+
+| Componente | Pin della revisione | Ruolo |
+|---|---:|---|
+| Ubuntu | 24.04 LTS | Host del container |
+| LLVM/Clang/LLD | 18 | Cross build e linker; upstream avvisa sul rischio ABI se si cambia versione |
+| PS5 Payload SDK | v0.42 | Cross toolchain/headers |
+| PacBrew repo | v0.39 | Librerie PS5 statiche, incluse SDL2, OpenSSL, libass, freetype, harfbuzz, fribidi, RmlUi |
+| CMake / Ninja | 3.31.6 / 1.12.1 | CMake supporto/compile database e tool ausiliari |
+| Python | 3.12.3 nel container | Script di build e packaging |
+| zlib statica | 1.3.2 | Utility host del converter |
+| FFmpeg | 7.1.1 | Build separata tramite script EVO; profilo minimale configurato dal progetto |
+
+Gli script applicativi richiedono nel container clang/clang++, sha256sum, python3, make, llvm-nm, prospero-clang e prospero-clang++. Non installare CMake, Clang, FFmpeg o Python 3.12 nel Windows host per questo percorso: vengono pin-nati nel container o preparati nel sysroot.
+
+## Istruzioni Windows di setup — completate dall'utente
+
+L'utente ha riferito di aver completato i passaggi seguenti e i comandi sono stati verificati dalla sessione quando l'accesso WSL/Docker è stato autorizzato. Questa procedura resta come riferimento e non va ripetuta senza necessità.
+
+1. Verificare Windows con Win+R → winver. Se il sistema è precedente a Windows 10 21H2, fermarsi e comunicare la versione.
+2. Aprire PowerShell come amministratore e installare WSL2 con la distribuzione consigliata:
+
+       wsl --install -d Ubuntu-24.04
+
+   Riavviare Windows se richiesto. Al primo avvio di Ubuntu scegliere nome utente e password Linux. La password non viene mostrata mentre si digita. Non cambiare impostazioni BIOS/UEFI se la virtualizzazione risulta disabilitata: chiedere assistenza prima di intervenire.
+
+3. Scaricare e installare Docker Desktop for Windows dal sito ufficiale Docker. Durante il setup selezionare il backend WSL2. Dopo l'avvio, in Docker Desktop verificare Settings → General → “Use the WSL 2 based engine”; in Settings → Resources → WSL Integration abilitare Ubuntu-24.04, se la voce è disponibile.
+4. Verificare almeno 25 GB liberi sull'unità che ospita i dati Docker. In Docker Desktop assegnare almeno 4 CPU e 8 GB RAM, compatibilmente con le risorse reali del PC.
+5. Chiudere e riaprire PowerShell, quindi verificare:
+
+       wsl --status
+       wsl --list --verbose
+       docker version
+       docker compose version
+       git --version
+
+   WSL deve indicare versione 2 per Ubuntu-24.04; Docker deve mostrare client e server raggiungibili. Inviare gli output testuali, oscurando eventuali dati personali.
+
+Riferimenti ufficiali: Microsoft WSL install guide (https://learn.microsoft.com/windows/wsl/install) e Docker Desktop WSL 2 backend (https://docs.docker.com/desktop/features/wsl/). Seguire le schermate aggiornate del produttore: non installare pacchetti compiler separati nel sistema Windows.
+
+## Baseline EVO dopo la preparazione
+
+Il checkout audit è sotto %TEMP%/hnps5-community-source-audit/EVO-PLAYER-PS5, commit e94b9306f3a18f4aef6369e80f11644ea7f53992. La submodule third_party/ps5-homebrew-ui è presente al gitlink 47f4b9868c33264716b2e92922b0d2c9d0f2ab0f. La baseline host è stata compilata da una copia temporanea su filesystem Linux WSL perché tar e cp -a non riescono a ripristinare i timestamp sui bind mount Windows. Nessun sorgente è stato copiato nella working tree principale.
+
+Dopo che l'utente conferma i prerequisiti, il flusso documentato upstream è:
+
+    Set-Location "$env:TEMP\hnps5-community-source-audit\EVO-PLAYER-PS5"
+    docker compose build
+    docker compose run --rm ps5-dev bash
+
+Nel container:
+
+    ./scripts/setup-sdk.sh
+    ./scripts/build-ffmpeg.sh --profile minimal --install
+    ./scripts/package-app.sh --ffpfsc
+
+La Fase 2 è completata: immagine, SDK, FFmpeg, app .ffpfsc e suite host 300/300 sono documentati in BUILD_BASELINE_EVO.md, inclusi comandi, errori, workaround, toolchain e SHA-256. Il comando upstream di esempio aggiunge --usb-remote per il build di test; questa opzione è stata usata senza deploy. La compilazione non ha modificato i file sorgente tracciati del checkout EVO.
+
+Il root CMake EVO dichiara che i Makefile per progetto sono canonici; il build del prodotto e il packaging sono orchestrati da script EVO. Non usare il root CMake come se producesse da solo l'app completa.
+
+## Formati in uscita e due percorsi di release
+
+La baseline ha prodotto PPSA99039.ffpfsc tramite MkPFS; i dettagli e SHA-256 sono in BUILD_BASELINE_EVO.md. Non è stato generato .pkg o FPKG, né verificata l'installazione sulla console. L'estensione .pkg descritta da upstream non prova da sola che il risultato sia FPKG.
+
+## Prossimo passo
+
+Per D-012 valutare prima l’immagine exFAT se più semplice da generare e verificare. FPKG resta un obiettivo finale autonomo. La priorità corrente rimane lo sviluppo delle funzionalità. Nessuna verifica su console è implicita nella produzione di un file.
+
+### Compilazione comune e packaging indipendente
+
+1. Compilare la stessa revisione con le stesse dipendenze e risorse. Conservare ELF, inventario, log e hash in area locale. Produrre una directory applicativa priva di dati utente con eseguibile, moduli, metadati e risorse alla radice prevista.
+2. Congelare il manifest del contenuto. Produrre in directory distinte immagine exFAT e pacchetto FPKG solo con strumenti supportati. Rilevare modifiche al contenuto comune ed escludere differenze di funzionalità fra formati. Conservare FFPFSC quando utile.
+3. Per ciascun output registrare formato interno ed esterno, strumento, opzioni, dimensione, SHA-256 e verifica contro il manifest. Qualificare ogni formato separatamente con QA e hardware. Non includere database, configurazione, download o sessioni nell’immagine.
+4. Verificare aggiornamenti e passaggio tra formati secondo DATA-001/002. Mantenere separati dati di prova e reali.
+
+SOURCE VERIFIED nella baseline EVO. `scripts/package-app.sh` 747–766 e 780–797 distingue due operazioni opzionali sullo stesso albero. `scripts/setup-pfs-tool.sh` 15–16 fissa MkPFS a `6cb8313dfe0c988ac52617794553f343243d3a56`. Il README di quel checkout WSL, righe 394–421, espone `mkpfs pack exfat <directory> <output.exfat>` per un’immagine autonoma. Il percorso `pack folder` usato in Fase 2 comprime l’immagine interna senza conservarla a parte. Prima prova eseguita sull’albero EVO già compilato, senza ripetere la cross-compilazione. Vedere COMPATIBILITY.md per i limiti.
+
+### Prova exFAT successiva alla baseline
+
+BUILD VERIFIED per il solo albero EVO esistente. HOST TESTED per il confronto dei file. Docker Desktop è stato riavviato con `docker desktop start` senza modifiche alla configurazione. Immagine Docker identica a BUILD_BASELINE_EVO.md. Dalla radice del checkout WSL della baseline, con la directory di output vuota già creata su D e montata su /out, i comandi applicativi nel container sono stati
+
+```sh
+/workspace/.deps/MkPFS/.venv-linux/bin/python -m mkpfs pack exfat --no-progress --cluster-size 65536 output/app/PPSA99039 /out/PPSA99039.exfat
+/workspace/.deps/MkPFS/.venv-linux/bin/python -m mkpfs verify --format exfat --require-game-files --source-dir output/app/PPSA99039 /out/PPSA99039.exfat
+```
+
+Container isolato con `--network=none --user 1000:1000 --read-only`, checkout montato in /workspace in sola lettura. Uscita separata `.local/exfat-e94b9306/PPSA99039.exfat`, 77 529 088 byte, SHA-256 `1d1850048b7c76f6f7a1edc3b11cf3d524a854225f773d78b885187677bd14e5`. MkPFS verify ha restituito 0 senza rapporto testuale. Un controllo Python separato in lettura ha verificato firma EXFAT, lunghezza, cluster da 65 536 byte, corrispondenza delle due aree di avvio, percorso delle catene FAT o contigue, nomi e contenuto dei 179 file e delle 12 directory contro l’archivio. Nessun montaggio o avvio. Il percorso exFAT è il primo candidato operativo per semplicità di generazione e confronto. La qualifica di release resta aperta.

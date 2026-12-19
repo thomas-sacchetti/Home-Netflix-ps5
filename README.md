@@ -1,5 +1,8 @@
 # Home-Netflix
 
+> **Porting Home-Netflix-PS5 in sviluppo.** [Stato](docs/PROJECT_STATUS.md) · [Requisiti](docs/REQUIREMENTS.md) · [Build](docs/BUILD.md) · [Compatibilità](docs/COMPATIBILITY.md).
+> Il progetto nativo usa EVO come base tecnologica e mantiene la fonte originale per streaming diretto e download offline autorizzati. Immagine exFAT e pacchetto FPKG sono obiettivi distinti. La verifica su firmware 13.60 è in sospeso. Le istruzioni Docker seguenti descrivono l’applicazione web originale.
+
 A small self-hosted app that lets you search a streaming catalog, pull a film down to local disk, watch it from your own "shelf" once it's downloaded, and export finished files out to an external drive or folder. Runs as a single Docker container with a FastAPI backend and a plain HTML/JS frontend — no build step, no external database. Finished films can also be handed off to a phone over the LAN by scanning a QR code, and there is a second, TV-shaped frontend plus a small launcher app for LG webOS televisions.
 
 For an explanation of how it works internally (backend structure, download pipeline, domain rotation handling, filesystem browsing, etc.), see [INDEPTH.md](INDEPTH.md).

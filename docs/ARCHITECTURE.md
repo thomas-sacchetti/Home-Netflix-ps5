@@ -1,0 +1,104 @@
+# Architettura proposta
+
+## Stato e principio
+
+Home-Netflix-PS5 deve diventare una singola applicazione nativa e autonoma per le funzioni locali. Il backend Python/FastAPI originale resta intatto come riferimento funzionale; non è il runtime PS5 e non viene riscritto durante la selezione della base.
+
+La rete del catalogo è separata dai servizi locali: l'applicazione deve continuare a mostrare/riprodurre contenuti locali senza PC, NAS o server locale, mentre ricerca e acquisizione remota richiedono connettività e integrazione autorizzata. Non si introduce un backend remoto obbligatorio e non si cambia la fonte configurata.
+
+## Base del porting
+
+**EVO Player è la baseline primaria non modificata ed è BUILD VERIFIED in ambiente host.** La scelta è motivata da:
+
+- App PS5 nativa C/C++ con UI e input controller già dentro il progetto.
+- Percorso media già integrato: FFmpeg, librerie native e moduli di decoder PS5.
+- Commit documentato come progetto target 13.60 e toolchain riproducibile descritta.
+- Meno lavoro per stabilire se un player PS5 nativo può essere mantenuto come base unica.
+
+EVO è la base tecnologica indicata dall’utente per il porting. Restano da verificare l’integrazione applicativa, le licenze transitive, la memoria e il funzionamento su console. La baseline è soltanto una prova di build.
+
+## Confronto dai sorgenti esaminati
+
+| Area | EVO Player | VLC PS5 | BFplayer | Impatto |
+|---|---|---|---|---|
+| Forma | App nativa multi-modulo C/C++; Makefile app C++17/C11, UI/controller e player nella stessa app | App nativa C/C++ custom attorno a libVLC 3.0.24; main, UI e platform shim | App nativa C++20/SDL2 e FFmpeg; un target di test separa bfplayer_core statico | EVO è la baseline più diretta; gli altri sono app complete, non librerie player drop-in |
+| Renderer/UI | SDL2 e due percorsi UI nel sorgente, fra cui RmlUi e UI-kit PS5 tramite git submodule | Vulkan/RADV e Dear ImGui, UI custom controller-first | SDL2 con UI e schermate in main/src/ui; controlli via SDL | Nessun renderer va fuso automaticamente. Restare nella UI della base selezionata |
+| Controller | scePadReadState passa al modulo evo_input.c, mappa D-pad/azioni e curva di repeat | platform_ps5.c legge input PS5 e platform.h dichiara mapping DualSense | SDL controller events mappati a menu e player | Codice già presente ma va testato con build console Home-Netflix |
+| Player | FFmpeg più decoder/integrazioni PS5; codice specifico console e percorso fallback | libVLC 3.0.24, plugin statici e modulo PS5 per decoder; dipendenze/patch numerose | FFmpeg 7.0.1 + SDL_kitchensink/libass; README dichiara decoding software | Preferire EVO per baseline; VLC come confronto; BFplayer non è scelta decoder primaria senza prove |
+| Libreria/storage | Browser locale, favorites/recent; file evo_recent.txt/evo_favorites.txt; SQLite non trovato nel player esaminato | Library, playlists, resume/favorites/bookmarks; persistenza .txt | Scanner e DB SQLite con schema versionato, resume/favorites/settings e test host | Se EVO è scelto, definire e aggiungere database locale; valutare il confine dati di BFplayer |
+| Rete | Moduli/add-on e librerie di rete presenti, oltre alle fonti locali | libVLC e moduli per rete; README descrive SMB/DLNA/HTTP/HLS/DASH | DLNA e URI/protocolli documentati; SMB diretto non linkato nel README | Nessuno dimostra il supporto alla fonte originale Home-Netflix |
+| Build | Windows + Docker Desktop/WSL2 documentati; Ubuntu 24.04 container, SDK e toolchain pin-nati | Build Linux con PS5_Vulkan/RADV, VLC/FFmpeg patchati; dipendenze da reperire e compilare | Script PowerShell build.ps1; SDK PS5 + PacBrew v0.37; C++20 e SDL/FFmpeg | EVO ha il percorso più riproducibile sulla macchina Windows, una volta predisposto Docker |
+| Output | .ffpfsc; documentazione descrive anche output .pkg opzionale | Directory titolo PPSA85300 con eboot.bin e risorse | bfplayer-standalone.elf e bundle standalone | Nessuno dei nomi prova da solo compatibilità FPKG |
+| Licenza | GPL-3.0-or-later; avvisi di dipendenze/asset da verificare | PS5 port GPL-3.0 secondo README; VLC e terze parti hanno termini propri | GPL-3.0-or-later + notices di componenti vendorizzati | Ogni riuso richiede notice, sorgenti e licenze transitive prima della distribuzione |
+
+Dettagli di revisioni, source tree, toolchain e licenze: docs/DEPENDENCIES.md. Capacità upstream non verificate sulla console sono elencate in docs/COMPATIBILITY.md.
+
+## Architettura target dopo la baseline
+
+Schema logico:
+
+UI nativa TV-first + focus DualSense
+→ Application Core (schermate e stato)
+→ Metadata Adapter / Media Library / Player
+→ database locale, filesystem e cache.
+
+CatalogProvider usa Network Manager per la fonte originale autorizzata, quindi restituisce risultati al Metadata Adapter. Transfer Manager gestisce operazioni di acquisizione separate. Logging/error recovery è condiviso e non deve bloccare il thread grafico.
+
+Il diagramma è una separazione logica, non una dichiarazione che questi moduli esistano già nel fork. La struttura di directory e i thread devono seguire EVO dopo baseline, evitando livelli astratti non necessari.
+
+### Confini dei moduli
+
+1. **UI/Application Core:** temi, schermate, focus, stato loading/error/empty e routing.
+2. **Input Manager:** riusare i mapping/controller loop della base; ogni schermata deve avere percorso DualSense completo.
+3. **Metadata Adapter:** mantiene i campi originali id, title, type, path, cover, status, season_count, progress, series_title, season, episode_n; preserva ID episodici e ordinamento.
+4. **CatalogProvider/Search:** mantiene fonte/configurazione originale; solo API e metodi autorizzati. UI e libreria non conoscono dettagli HTTP/scraping.
+5. **Transfer/Acquisition:** stati, coda, progressi ed error handling separati. La portabilità di Playwright/Chromium, yt-dlp e FFmpeg originale non è assunta.
+6. **Media Library/Storage:** file locali, scanner, artwork cache, spazio e path safety.
+7. **Database Manager:** SQLite locale da valutare/integrare, con migrazioni esplicite; EVO attualmente usa file di stato testuali per recent/favorites, non il database originale.
+8. **Playback Controller:** interfaccia sottile verso il player nativo già integrato; niente secondo decoder stack.
+9. **Network, Settings, Logging, Error Handling:** servizi non bloccanti con timeout e log privi di segreti.
+10. **Platform/Build:** API filesystem/input e package legati alla base e all'ambiente effettivamente verificati.
+
+## Integrazione progressiva proposta
+
+1. Baseline EVO host completata. Validare i confini di riuso e le dipendenze critiche prima delle schermate, predisporre una prova hardware separata.
+2. Definire prototipo visuale utilizzando il renderer/focus già presente in EVO; non sostituire l'intero UI stack prima di averlo compilato.
+3. Aggiungere schema SQLite locale conservando metadata originali. BFplayer library_database.cpp è riferimento concreto, non dipendenza scelta.
+4. Integrare libreria e viste Home-Netflix con model adapter; mantenere file/player EVO.
+5. Portare funzioni autorizzate del catalogo in provider isolato. Nessun fallback di fonte o extractor nuovo.
+6. Aggiungere download/trasferimento solo dopo test di rete, diritti, librerie e persistenza.
+7. Misurare player e memoria; confrontare un build VLC soltanto se EVO non supera gate di stabilità/codec/UI.
+
+## Gate e decisioni aperte
+
+- **Baseline:** esatto commit EVO, submodule e toolchain compili.
+- **13.60:** evidenza di run sulla console target per la build Home-Netflix.
+- **Database:** SQLite portabile/integrabile con le librerie PS5 della revisione scelta.
+- **UI:** submodule EVO effettivamente disponibile; misurare percorso RmlUi/native e portabilità degli asset.
+- **Catalogo:** autorizzazione e percorso tecnico compatibile con le istruzioni; non assumere un runtime Python/Chromium.
+- **Package** — D-012 richiede percorsi indipendenti per immagine exFAT e FPKG da una build comune.
+- **Licenze:** verificare full notices/asset/font e gli obblighi GPL del deliverable.
+
+## Flussi obbligatori di D-011
+
+Disegno di destinazione. Ogni riga definisce responsabilità interne e non introduce endpoint remoti.
+
+| Componente | Dati e responsabilità |
+|---|---|
+| Provider catalogo | Conserva fonte, ricerca, ID, stagioni ed episodi originali. Dichiara capacità documentate per singola operazione. |
+| Gestione sorgenti autorizzate | Risolve la scelta esplicita o automatica. Per la rete controlla permessi, scadenza, TLS e reindirizzamenti anche per segmenti e tracce. URL temporanei e intestazioni restano nella sessione. |
+| Player EVO | Riceve la sorgente corrente e la posizione. Buffer limitato, eventi di attesa ed errore, seek, qualità, audio e sottotitoli secondo capacità. Nessun download integrale preliminare. |
+| Gestore download | Espande stagioni nell’ordine originale e deduplica per tipo e ID. Gestisce coda, trasferimento asincrono, stime, comandi consentiti, verifica e recupero. Non dipende dalla vita del player. |
+| Storage | Identifica il volume e un percorso relativo confinato. Verifica spazio, permessi, presenza e sostituzione del supporto. Tiene separati file parziali e copie valide. |
+| SQLite e metadati | Preserva i campi di META-001. Memorizza a parte lavori, copia e volume, verifica, lista e posizione di visione per tipo e ID originale. Migrazioni versionate. |
+| Libreria | Indicizza le copie convalidate, riconcilia volume e record, espone disponibilità, gestione, preferiti e cronologia senza rete. |
+| UI e input | Ricevono azioni permesse e stati. Dettagli, Download, Libreria e player condividono la stessa decisione. Nessuna credenziale nella vista. |
+
+1. **Riproduzione.** Per Riproduci o Continua a guardare interrogare prima la libreria. La copia deve essere presente, completa, integra, compatibile e utilizzabile offline. Avviarla senza consultare la rete. Se manca, proporre solo modalità consentite. Una scelta esplicita di streaming rimane possibile con copia presente. Un errore offline non avvia traffico.
+2. **Continuità.** Usare lo stesso punto di ripresa per film o episodio attraverso cambi di modalità, percorso e pacchetto. Conservare posizione temporale, durata se nota e stato visto separati da `films.progress`. Verificare che la versione del contenuto e la timeline coincidano prima di un seek. Non usare URL o nome del file come chiave.
+3. **Download.** Coda → scrittura temporanea → verifica → pubblicazione della copia → disponibile. Perdita rete, spazio insufficiente, supporto assente e pausa hanno stati recuperabili. Dopo un riavvio controllare il file effettivo, l’identità della risorsa e la validità della sessione. Accodare byte soltanto con intervallo e versione confermati. Per HLS verificare segmenti e tracce, servono un formato locale compatibile e le relative autorizzazioni.
+4. **Persistenza.** Controllare spazio anche per eventuale assemblaggio e lavori concorrenti. Pubblicare sullo stesso volume solo dopo chiusura e verifica, con rinomina sicura ove disponibile. Riconciliare al riavvio anche l’interruzione tra rinomina e scrittura del DB. Eliminazione confermata limitata alla copia selezionata. Conservare le altre copie e i dati di visione.
+
+## Confine di distribuzione di D-012
+
+Sorgenti e risorse comuni → compilazione → albero applicativo con manifest e hash → generatori separati exFAT e FPKG. Registrare ELF e FFPFSC di diagnosi quando presenti. Nessun ramo funzionale per formato. Separare volume dei media, configurazione e database dall’albero sostituibile. Identità e accesso ai dati vanno provati per ciascun formato. Evitare scrittori concorrenti incompatibili. Prima di una migrazione preservare una copia recuperabile, rifiutare versioni più recenti non leggibili. Se gli spazi sono isolati, provare un trasferimento supportato e rendere esplicito il limite. Il filesystem dell’immagine non determina i permessi di scrittura dei media.

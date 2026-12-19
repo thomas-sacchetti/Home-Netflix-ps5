@@ -1,0 +1,26 @@
+# Third-party notices
+
+## Stato
+Nessun sorgente, asset, binario o submodule di terze parti è stato copiato nella working tree principale in questa milestone. La build baseline EVO è stata eseguita solo in checkout temporanei esterni; non è una release del fork.
+
+## Candidati esaminati
+- EVO Player — GPL-3.0-or-later; checkout revision e94b9306f3a18f4aef6369e80f11644ea7f53992. Revisione dei notices di dipendenze/font/asset/submodule richiesta prima di riuso.
+- VLC PS5 — licenza GPL-3.0 dichiarata nel README/ LICENSE al commit 7f104abb5a88dd675b60261769dc86d5dfb0a0d4; libVLC, FFmpeg e moduli statici hanno condizioni transitive da verificare.
+- BFplayer — GPL-3.0-or-later; commit ad3bdc9d7742606913701dac035f29e2ab49b080. THIRD_PARTY_NOTICES elenca dipendenze vendorizzate, patch e origini del launcher.
+- EVO ps5-homebrew-ui submodule — gitlink/checkout 47f4b9868c33264716b2e92922b0d2c9d0f2ab0f; README dichiara GPL-3.0-or-later e LICENSE include il testo GPL versione 3. THIRD_PARTY_NOTICES recuperato; i termini di font, artwork e dipendenze transitive vanno verificati in base ai file effettivamente riutilizzati.
+- PS5 Payload SDK/PacBrew/SDL/FFmpeg, RmlUi, SDL_kitchensink, ImGui, RADV/Vulkan, font, shader e artwork — licenze specifiche dipendono da versione, configurazione e file effettivamente copiati.
+
+## Condizioni prima di integrare/distribuire
+Per ogni file o libreria riutilizzata: registrare URL, commit/tag, copyright, licenza completa, patch locali, submodule, notices, asset e font; documentare modifiche e corrispondenti sorgenti. Valutare le conseguenze della GPL sulla distribuzione del lavoro combinato e non confondere la licenza del progetto con quella di FFmpeg o asset.
+
+La baseline host ha compilato FFmpeg 7.1.1 minimal e incluso asset/font EVO nel pacchetto temporaneo; nessuna dipendenza è stata aggiunta o approvata per il packaging del fork. Questo registro è tecnico preliminare, non parere legale.
+
+## Ambito delle verifiche di distribuzione
+
+Per immagine exFAT e pacchetto FPKG vale lo stesso inventario di sorgenti, modifiche, licenze e risorse della build comune. Elencare anche le differenze introdotte dai singoli generatori. I riferimenti a ShadowMount Plus descrivono interoperabilità dichiarata. MkPFS è uno strumento esterno della baseline, non codice applicativo importato. L’autorizzazione alla riproduzione di un contenuto non implica permesso di scaricarlo, conservarlo offline o distribuirlo.
+
+### Provenienza del primo confine nativo
+
+- [EVO Player di sainsaji](https://github.com/sainsaji/EVO-PLAYER-PS5/tree/e94b9306f3a18f4aef6369e80f11644ea7f53992), © 2026 EVO Player contributors, derivato da ProsperoPlayer © 2025–2026 ProsperoPlayer contributors. GPL-3.0-or-later secondo COPYRIGHT.md, LICENSE e projects/evoplayer/NOTICE. Conservare gli avvisi, distinguere le modifiche e predisporre licenza e sorgenti corrispondenti per l’eventuale distribuzione del lavoro combinato.
+- [UI di BlackBearReloaded](https://github.com/sainsaji/ps5-homebrew-ui/tree/47f4b9868c33264716b2e92922b0d2c9d0f2ab0f), © 2026, GPL-3.0-or-later. Inter, Montserrat e Noto hanno avvisi OFL, DejaVu ha il proprio testo. Consultare anche docs/proprietary.md di EVO per pesi, shader, librerie, loghi e certificati.
+- Inventario FFmpeg in docs/DEPENDENCIES.md. Nessuna licenza del risultato combinato è dedotta dal valore di FFMPEG_LICENSE. Il checkout Home-Netflix originale non espone una licenza alla radice. La verifica di ridistribuzione rimane aperta.

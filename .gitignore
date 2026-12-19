@@ -6,3 +6,34 @@ Covers/**
 webOS-webapp/appinfo.json
 webOS-webapp/*.ipk
 ISA.md
+
+# Build locali, cache e archivi di verifica PS5
+/.local/
+/output/
+/build/
+/native/build/
+/native/out/
+*.ffpfsc
+*.ffpfs
+*.ffpkg
+*.exfat
+*.pkg
+*.elf
+*.prx
+*.o
+*.a
+*.log
+
+# Sessioni, trasferimenti e dati utente
+.env.*
+!.env.example
+*.session
+*.session-journal
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite*-wal
+*.sqlite*-shm
+*.part
+*.key
+*.p12

@@ -1,0 +1,82 @@
+# Registro sorgenti, revisioni e toolchain
+
+## Checkout sorgente effettivamente analizzati
+
+Le revisioni sono immutable SHA dei branch main a cui puntavano i remoti durante l'audit. I checkout sono temporanei, sotto %TEMP%/hnps5-community-source-audit; nessun codice è stato copiato nel repository Home-Netflix-PS5.
+
+| Progetto | URL / revisione | Linguaggio e ruolo | Licenza osservata | Evidenza e integrazione proposta |
+|---|---|---|---|---|
+| EVO Player | https://github.com/sainsaji/EVO-PLAYER-PS5 — e94b9306f3a18f4aef6369e80f11644ea7f53992 (main; 2026-12-16) | C/C++ (app Makefile C11/C++17), UI/controller, FFmpeg e moduli PS5 media | GPL-3.0-or-later; root LICENSE/COPYRIGHT presenti | Checkout e submodule esatti; baseline app compilata/impacchettata e suite host 300/300. Nessun codice copiato nel progetto Home-Netflix-PS5. |
+| VLC PS5 | https://github.com/ZiZc3/VLC — 7f104abb5a88dd675b60261769dc86d5dfb0a0d4 (main; 2026-11-10) | C/C++ app + libVLC 3.0.24, Vulkan/RADV, UI Dear ImGui, plugin statici | GPL-3.0 secondo README/LICENSE; VLC e terze parti hanno termini propri | Checkout sorgente completo; compare per player, UI, library e networking. Non scelto come prima base per costo/toolchain e app coupling. |
+| BFplayer | https://github.com/ItsBlurf/BFplayer — ad3bdc9d7742606913701dac035f29e2ab49b080 (main; 2026-07-31) | C++20/C17, SDL2, FFmpeg 7.0.1, SQLite; app più target host bfplayer_core | GPL-3.0-or-later; THIRD_PARTY_NOTICES presente | Checkout sorgente completo; DB, scanner, UI/controller, build.ps1 e CMake/test layout analizzati. Candidato selettivo per modello library/DB, non player secondario. |
+
+Verifiche remote: git ls-remote ha risposto per Home-Netflix (master 91bcb49f58eb4ef32e83cd236c52a3a14051b3a0), EVO, VLC e BFplayer. Le hash sopra sono state poi confermate nei checkout temporanei.
+
+## Submodule UI EVO
+
+La revisione EVO registra nel tree gitlink third_party/ps5-homebrew-ui al commit 47f4b9868c33264716b2e92922b0d2c9d0f2ab0f; .gitmodules punta a https://github.com/sainsaji/ps5-homebrew-ui e il remote espone un branch evo-pin con questa hash. Il checkout temporaneo è stato completato sia in %TEMP% sia nella copia WSL usata per la build. README dichiara GPL-3.0-or-later, LICENSE contiene il testo GPL versione 3 e THIRD_PARTY_NOTICES è presente. Nessun submodule è stato aggiunto alla working tree principale.
+
+Durante la sessione il clone standalone/submodule ha avuto errori o lentezza di rete; il gitlink è stato comunque recuperato dalla revisione già scaricata. Un successivo clone GitHub completo del repository è stato interrotto dopo circa 25 MB; la baseline WSL è stata derivata localmente dal checkout verificato, senza cambiare revisione.
+
+L'URL originariamente elencato nel master prompt (blackbearreloaded/ps5-homebrew-ui) ha restituito Repository not found via git ls-remote in questa sessione. Non sostituirlo in silenzio: usare la submodule URL e il gitlink esatti di EVO, quindi registrarne provenienza e licenza. Un fork/preservation snapshot trovato tramite ricerca web non è stato clonato né approvato come dipendenza.
+
+L'URL originariamente elencato nel master prompt (blackbearreloaded/ps5-homebrew-ui) ha restituito Repository not found via git ls-remote in questa sessione. Non è stato sostituito in silenzio: per EVO sono stati usati l'URL in .gitmodules e il gitlink esatto. Non inizializzare un submodule nella working tree principale prima della decisione di integrazione.
+
+## Toolchain e dipendenze runtime
+
+| Dipendenza | Revisione/uso osservato | Stato |
+|---|---|---|
+| ps5-payload-dev/sdk | EVO v0.42 release zip | Installato nell'immagine; setup-sdk.sh e sample hello_world superati |
+| PacBrew repo | EVO v0.39; BFplayer README/build usa v0.37 | EVO v0.39 verificato nell'immagine; i port non sono intercambiabili senza build |
+| Clang/LLVM/LLD | EVO build docs pin 18 | 18.1.3 verificato; build e packaging riusciti |
+| CMake/Ninja | EVO docs 3.31.6/1.12.1 | Versioni verificate nell'immagine; root CMake EVO non è il build app canonico |
+| FFmpeg | EVO 7.1.1 minimal; BFplayer 7.0.1; VLC costruisce la propria dipendenza con patch | FFmpeg EVO compilato e installato; ha sostituito il 7.0.1 del volume SDK. Configurazioni e ABI restano distinte |
+| SDL2 | Linkata da EVO/BFplayer con port PS5 | PacBrew; verificare mapping/input nel target |
+| RmlUi/Freetype/HarfBuzz/libass | Dipendenze indicate da EVO/PacBrew | Licenze e subset asset/font da rivedere |
+| SQLite | BFplayer usa sqlite3 e include implementation/schema versionato; EVO e VLC persistono favorite/resume su file testo nel sorgente esaminato | Candidato per DB Home-Netflix; non ancora compilato contro SDK EVO |
+| Vulkan/RADV/PS5_Vulkan | Build VLC usa albero PS5_Vulkan/RADV specifico | Dipendenze/pin da recuperare; motivo aggiuntivo per non usarlo come baseline iniziale |
+| SDL_kitchensink | Player BFplayer con componenti vendorizzati/patchati | Licenze/avvisi specifici in THIRD_PARTY_NOTICES; da leggere prima del riuso |
+| ps5-payload-websrv loader core | BFplayer notices attribuiscono alcuni moduli del launcher a questo progetto | Non richiesto per Home-Netflix; non includere automaticamente |
+
+## Altri progetti esaminati senza checkout completo
+
+| Progetto | Link | Valutazione |
+|---|---|---|
+| ProsperoPlayer | https://github.com/KINGDKAK/ProsperoPlayer | Riferimento C e SDK; non selezionato come base app. |
+| MediaPlayerClassicPS5 | https://github.com/MisterTemaki/MediaPlayerClassicPS5 | Alternativa player basata su FFmpeg/VLC ps5vdec; README/struttura web consultati, sorgenti non clonati in questa milestone. |
+| PS5 Payload SDK | https://github.com/ps5-payload-dev/sdk | SDK citato dalle basi; licenza/revisione dei file distribuiti da rivedere prima di includere. |
+| PS5 SDL port | https://github.com/ps5-payload-dev/SDL | Compatibilità PS5 specifica da seguire tramite PacBrew usato dalla base; non dipendenza diretta aggiunta. |
+| PS5Dev/PS5SDK | https://github.com/PS5Dev/PS5SDK | README WIP, principalmente payload/ELF; non scelto come build system app. |
+| ps5link-sdk | https://github.com/Rufidj/ps5link-sdk | README riferisce test firmware 9.00; non stabilisce supporto a 13.60. |
+
+## Licenze e condizioni di riuso
+
+- EVO, VLC PS5 e BFplayer hanno licenze GPL dichiarate nei rispettivi repository; prima di combinare codice va verificato il testo della licenza, compatibilità, sorgenti offerti, modifiche, asset e static linking.
+- VLC e FFmpeg possono avere configurazioni/parti con obblighi diversi in base ai flag e ai componenti collegati. Non dedurre la licenza del binario dal solo repository.
+- BFplayer fornisce THIRD_PARTY_NOTICES e segnala sorgenti vendorizzati/patchati. Conservare attribuzioni e identificare con precisione qualsiasi file riusato.
+- La UI kit di EVO è stata recuperata al commit esatto e la licenza principale GPL-3.0-or-later verificata. Font, icone, shader, immagini, suoni e notices transitive richiedono review per ogni riuso.
+- Nessun sorgente, asset, binario o licenza community è stato aggiunto a questo progetto durante l'audit.
+
+Questo registro è tecnico e preliminare, non parere legale. Nessuna dipendenza community è ancora approvata per packaging/distribuzione.
+
+## Fattibilità successiva alla baseline
+
+- [MkPFS](https://github.com/PSBrew/MkPFS) 1.0.0, revisione `6cb8313dfe0c988ac52617794553f343243d3a56` verificata in WSL e fissata da EVO. Strumento di build separato, non dipendenza runtime. [ShadowMount Plus](https://github.com/drakmor/ShadowMountPlus) è un riferimento per interoperabilità dichiarata. Nessun componente di quel progetto è integrato.
+- Profilo FFmpeg minimal di EVO, `scripts/build-ffmpeg.sh` 321–351, 405, 425–469 e 542–555. Rete, OpenSSL, dav1d, MOV/Matroska, HLS, DASH/libxml2, file, HTTP(S), TCP, TLS e FTP sono richiesti nello script. Non attribuire a minimal i flag di baseline/full. La disponibilità di demuxer non dimostra l’assemblaggio di un MP4.
+- Verificare separatamente scrittura e spazio per destinazione, persistenza SQLite e supporto della fonte autorizzata. Nessuna dipendenza obbligatoria da BrowserPS5 o da un host esterno.
+
+### Esame della configurazione compilata
+
+HOST TESTED sul volume Docker `evoplayer_ffmpeg_build`, in sola lettura. `/build/ffmpeg/7.1.1-minimal/config.h` riporta LGPL version 2.1 or later, CONFIG_GPL=0, CONFIG_NONFREE=0 e CONFIG_VERSION3=0. LIBDAV1D, OPENSSL, LIBXML2, BZLIB, ZLIB e LZMA attivi. LIBX264, LIBX265 e GNUTLS disattivati. In `config_components.h` sono attivi HLS e DASH in lettura, HTTP, HTTPS e FTP. MP4_MUXER, MOV_MUXER e MPEGTS_MUXER valgono 0. La riproduzione di una playlist e la possibilità di salvarla come file autonomo hanno requisiti diversi. Prima valutare un file completo consentito, poi eventuale remux autorizzato in una build isolata.
+
+| Libreria | Versione rilevata nel sysroot | Evidenza di licenza da conservare |
+|---|---|---|
+| FFmpeg | 7.1.1 minimal | [LGPL-2.1-or-later](https://ffmpeg.org/legal.html) dichiarata dal build e LICENSE.md 4–5, 110–129, da verificare insieme al link statico |
+| dav1d | 1.5.1 | [BSD-2-Clause](https://github.com/videolan/dav1d) |
+| OpenSSL | 3.5.2 | [Apache-2.0](https://openssl-library.org/source/license/index.html) per la serie 3. Verificare compatibilità del prodotto combinato e relativi avvisi. |
+| libxml2 | 2.13.5 | [MIT](https://gnome.pages.gitlab.gnome.org/libxml2/html/index.html) |
+| zlib e libbz2 | 1.3.2 e 1.0.8 | [zlib](https://zlib.net/zlib_license.html) e [termini di tipo BSD di bzip2](https://sourceware.org/bzip2/) |
+| liblzma | 5.4.6 | Il file share/doc/xz/COPYING del sysroot indica pubblico dominio per la libreria. |
+| SQLite | 3.46.1 | [Pubblico dominio](https://www.sqlite.org/copyright.html). Header sqlite3.h e libsqlite3.a presenti in PacBrew. La presenza non prova il collegamento o il VFS su PS5. |
+
+EVO `scripts/package-app.sh` 444–450 elenca inoltre gli archivi statici applicativi. Metadati .pc osservati per libsmb2 6.1.0, libass 0.17.3 e HarfBuzz 9.0.0. Non confondere gli archivi disponibili con gli oggetti effettivamente inclusi. Prima di distribuire verificare il link, le licenze esatte di ciascun port, le modifiche, gli asset e la possibilità di ricostruire il prodotto. MkPFS contiene LICENSE GPL v3 e rimane strumento host.

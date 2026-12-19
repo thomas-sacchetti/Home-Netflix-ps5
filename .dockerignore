@@ -13,3 +13,8 @@ frontend/node_modules
 .env
 Plans/
 *.md
+.local/
+output/
+build/
+native/build/
+native/out/

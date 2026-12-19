@@ -1,0 +1,80 @@
+# Roadmap Home-Netflix-PS5
+
+Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`, `HOST TESTED`, `HARDWARE TEST PENDING`, `HARDWARE VERIFIED`.
+
+## Fase 0 — Audit e protezione repository
+
+**COMPLETATA** per l'inventario iniziale e la documentazione.
+
+- Repository originale, tecnologie, backend, frontend, APIs, modello dati e dipendenze documentati.
+- Stato Git, branch, remote e ambiente Windows ricontrollati. La branch attiva è `codex/ps5-phase0-audit`; è stata creata manualmente dall'utente.
+- Documentazione persistente creata; master prompt originale conservato integralmente in `docs/MASTER_PROMPT.md` (27 sezioni, copia SHA-256 identica all'allegato).
+- Criteri di accettazione identificati in `REQUIREMENTS.md`.
+- La build non faceva parte della Fase 0. L'ambiente è stato predisposto dall'utente e poi verificato durante la Fase 2.
+
+## Fase 1 — Selezione della base nativa
+
+**COMPLETATA per il confronto e la scelta della baseline.** EVO è la base tecnologica del porting. Idoneità dei singoli componenti e hardware restano da verificare.
+
+- EVO, VLC PS5 e BFplayer clonati in cartella temporanea e analizzati a livello di sorgente.
+- Revisioni registrate in `DEPENDENCIES.md`; nessun codice community importato nel repository principale.
+- **Baseline host selezionata e compilata:** EVO Player. La compatibilità 13.60 è un upstream claim; non è stata verificata sulla console.
+- VLC rimane confronto player/UI; BFplayer rimane candidato di riuso selettivo soprattutto per SQLite e moduli scanner.
+- Verificare confini UI/submodule, integrazione Home-Netflix, licenze e hardware prima della distribuzione.
+- Licenze GPL e dipendenze transitive richiedono review completa prima di copiare/modificare o distribuire codice.
+
+## Fase 2 — Build di riferimento
+
+**BUILD VERIFIED — baseline host EVO completata; nessuna verifica hardware.**
+
+- WSL2 Ubuntu 24.04 e Docker Desktop sono stati verificati; immagine linux/amd64 costruita con il Dockerfile EVO.
+- Checkout e submodule sono stati verificati rispettivamente ai commit e94b9306f3a18f4aef6369e80f11644ea7f53992 e 47f4b9868c33264716b2e92922b0d2c9d0f2ab0f.
+- SDK v0.42, PacBrew v0.39 e FFmpeg 7.1.1 minimal sono stati verificati; health check SDK riuscita.
+- App EVO compilata e impacchettata in .ffpfsc; formato FPKG non dimostrato. Suite host: 300/300.
+- Errori dei bind mount Windows e percorso di build riuscito su WSL ext4, hash e formati sono registrati in BUILD_BASELINE_EVO.md.
+- Dopo la pausa archiviati 190 file su D e verificata una exFAT autonoma dello staging EVO. D-013 delimita il riuso. La prova non include avvio né FPKG.
+- Nessun sorgente community è stato integrato nel repository principale; nessun deploy o test console è stato fatto.
+
+## Fase 3 — Integrazione Home-Netflix-PS5
+
+**NOT STARTED.** Conservare il progetto originale. Isolare i moduli nativi, dati e interfaccia del player EVO. Provare presto risoluzione delle modalità e permessi separati, dipendenze del provider, scrittura e spazio per volume. Stabilire build comune e manifest. Registrare ogni riuso GPL. Preparare separatamente il test hardware anticipato di TESTING.md.
+
+## Fase 4 — Design system e navigazione
+
+**NOT STARTED.** Implementare token dark/red, componenti TV, stati accessibili, focus e percorsi DualSense nella UI della base selezionata. Validare almeno una schermata reale con fixture marcate.
+
+## Fase 5 — Interfaccia completa
+
+**NOT STARTED.** Splash, Home, Film, Serie, dettagli film/serie, stagioni/episodi, ricerca, libreria, trasferimenti e impostazioni. Nessun placeholder deve essere presentato come funzione operativa; usare fixture identificate. Applicare SCR-012/013 a dettagli e sezione Download con indicatori offline e selettore del volume.
+
+## Fase 6 — Database e libreria locale
+
+**NOT STARTED.** Modellare i campi originali, schema locale, preferiti, cronologia, progressi, copertine, file, migrazioni e recupero. Valutare concretamente SQLite e i moduli BFplayer senza integrare l'intero player. Separare progressi di visione e trasferimenti, persistere i lavori e le copie per volume. Applicare DATA-001/002 fin dallo schema iniziale.
+
+## Fase 7 — Integrazione player
+
+**NOT STARTED.** Collegare la UI al player già presente nella base, testare media locali autorizzati, controlli, seek, audio, sottotitoli, resume, episodio successivo e prestazioni misurate. Verificare MODE-001…003 e STR-001…004 su fixture autorizzate. Preferenza locale, scelta esplicita e ripresa comune.
+
+## Fase 8 — Catalogo e networking
+
+**NOT STARTED / BLOCCO DI AUTORIZZAZIONE DA RISOLVERE.** Documentare sorgente/configurazione originale. Realizzare un provider isolato solo dopo aver verificato autorizzazione e percorsi API supportati. Gestire timeout, errori e perdita rete; non sostituire la fonte. Verificare separatamente diritti di streaming, download e fruizione offline, sessioni e TLS.
+
+## Fase 9 — Gestione dei media
+
+**NOT STARTED.** Importazione e trasferimenti autorizzati, spazio, progressi, cancellazione/ripresa solo se supportate, sicurezza filesystem e recovery. Applicare DL-001…006 e STO-001…003 per film, episodi e stagioni, con ripartenza e verifica di integrità.
+
+## Fase 10 — Ottimizzazione e QA
+
+**NOT STARTED.** Test unitari, integrazione, navigazione, analisi memoria, prestazioni, sicurezza e licenze. Distinguere host, build e hardware.
+
+## Fase 11 — Verifica hardware
+
+**HARDWARE TEST PENDING.** Manuale su firmware 13.60 e ambiente indicato dall'utente: avvio, rendering, DualSense, rete, storage, persistenza, player, audio, stabilità e log. Verificare separatamente offline senza rete, interruzioni e destinazioni USB/interne.
+
+## Fase 12 — Packaging e distribuzione
+
+**IN PROGRESS per la sola fattibilità.** Release e prove hardware in sospeso. D-012, BUILD-002, DIST-002…005 e DATA-001/002 richiedono un’unica base, manifest, generatori separati e verifica dei dati negli aggiornamenti. Valutare prima exFAT se più semplice, mantenere FPKG come traguardo finale indipendente. Conservare ELF e FFPFSC diagnostici. Verificare licenze, integrità, parità, interoperabilità, icone, metadati e changelog prima del rilascio. Nessuna pubblicazione senza autorizzazione.
+
+## Prossimo passo esatto
+
+Proseguire con il modello nativo e il confine EVO di Fase 3 senza attendere il packaging definitivo. L’autorizzazione copre attività locali reversibili, build, test e commit. Push e prove sulla console richiedono ciascuno autorizzazione esplicita.
