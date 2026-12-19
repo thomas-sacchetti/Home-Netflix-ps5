@@ -105,3 +105,7 @@ Versioni da header SDK [SDL2 PS5](https://github.com/ps5-payload-dev/SDL) 2.30.1
 | sqlite3 | 38662df0bc8403007bf08f89ef3e5394df3d8c7cdcdcf5d3f0325f25ebb40373 |
 | z | 6838f30dd02e47e3fb46ed64b83f38a6067378428616edef38dee76935868d69 |
 | bz2 | f4565fea22b334b64332b5b506feb68e929d80d40e911fa0df2b8b30e3f89e04 |
+
+### D-020 — controller multimediale
+
+Stessa revisione EVO. Blob `core/include/evo/services/PlaybackController.hpp` 41db9a7d7319a605f23600393bc95c5f1dda2637 e `core/src/services/PlaybackController.cpp` 568f2d4ce7efe0d102bf051edc0c1bbb21527a3d. Verifiche di identità in native/app/profile.py. Il test di collegamento parziale usa gli archivi già disponibili avformat, avcodec, swresample, avutil, swscale e dav1d. Nessuna nuova installazione. Si applicano gli avvisi di EVO e delle librerie interessate.

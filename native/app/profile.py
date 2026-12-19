@@ -5,6 +5,7 @@ the selected source ranges before changing revisions. No upstream startup
 helpers, alternate providers, remote interfaces or package scripts are run.
 """
 import hashlib
+import re
 from pathlib import Path
 
 root = Path("/evo/core/src")
@@ -17,12 +18,16 @@ notice = """// Home Netflix development profile, modified for a local catalog.
 """
 
 
-def source(path, expected):
+def checked_text(path, expected):
     data = (root / path).read_bytes()
     blob = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
     if blob != expected:
         raise SystemExit(f"Unreviewed source for {path}")
-    lines = data.decode().splitlines(keepends=True)
+    return data.decode()
+
+
+def source(path, expected):
+    lines = checked_text(path, expected).splitlines(keepends=True)
     return lambda start, end: "".join(lines[start - 1:end])
 
 
@@ -32,7 +37,7 @@ screen = source("screens/StatefulScreen.cpp", "a72b8665970d70045479c0df6fd1ff364
 
 # Preserve the original application FSM, boot order, loop and teardown guard.
 # The port supplies the platform events and services at the selected seams.
-(out / "lifecycle.cpp").write_text(
+lifecycle = (
     notice + '#include "app/application.hpp"\nnamespace evo {\n'
     + app(283, 316)
     + app(333, 336) + app(338, 338) + app(347, 355) + app(365, 370) + app(372, 373)
@@ -51,7 +56,7 @@ screen = source("screens/StatefulScreen.cpp", "a72b8665970d70045479c0df6fd1ff364
         if (pressed || held || released) {
 """
     + app(1903, 1903) + "        }\n"
-    + "        if (!m_running) break;\n"
+    + "        if (!m_running) break;\n        m_session.sample();\n"
     + app(1944, 1944)
     + """        if (m_dirty || input.refresh || frame == 0) {
             m_dirty = false;
@@ -62,7 +67,10 @@ screen = source("screens/StatefulScreen.cpp", "a72b8665970d70045479c0df6fd1ff364
     + """            if (!m_platform->present(m_uiScratch)) { status = 1; break; }
         }
 """
-    + app(2521, 2523) + "    return status;\n}\n}\n")
+    + app(2521, 2523) + "    return m_saved ? status : 1;\n}\n}\n")
+# Keep the adapted class distinct from the original singleton, which the
+# separate concrete player object references. Never alias incompatible layouts.
+(out / "lifecycle.cpp").write_text(re.sub(r"\bApplication\b", "HomeApplication", lifecycle))
 
 # Use EVO's registration, history and screen callbacks. The original rail
 # routes to unregistered provider and browser screens, so this profile uses
@@ -78,3 +86,29 @@ screen = source("screens/StatefulScreen.cpp", "a72b8665970d70045479c0df6fd1ff364
     + router(367, 374) + router(376, 379) + "\n}\n")
 (out / "screen.cpp").write_text(notice + screen(1, 1) + screen(3, 100))
 (out / "pad.hpp").write_text(notice + 'extern "C" {\n' + app(100, 135) + "}\n" + app(158, 158))
+
+# Isolated port of the service. No global Application singleton or alias to
+# a different C++ object layout. All other media dependencies remain visible.
+header = checked_text("../include/evo/services/PlaybackController.hpp",
+                      "41db9a7d7319a605f23600393bc95c5f1dda2637")
+service = checked_text("services/PlaybackController.cpp",
+                       "568f2d4ce7efe0d102bf051edc0c1bbb21527a3d")
+if service.count("Application::getInstance()") != 15:
+    raise SystemExit("Unexpected EVO service lookups")
+header = header.replace("    PlaybackController();",
+                        "    explicit PlaybackController(IApplication& app);")
+header = header.replace("private:", "private:\n    IApplication& m_application;", 1)
+service = service.replace('#include "evo/services/PlaybackController.hpp"',
+                          '#include "library_controller.hpp"')
+service = service.replace('#include "evo/Application.hpp"',
+                          '#include "evo/interfaces/ISettingsService.hpp"\n'
+                          '#include "evo/interfaces/IFileSystemBrowser.hpp"')
+service = service.replace("PlaybackController::PlaybackController()",
+                          "PlaybackController::PlaybackController(IApplication& app)")
+service = service.replace(": m_playbackFsm(PlaybackState::Stopped,",
+                          ": m_application(app), m_playbackFsm(PlaybackState::Stopped,")
+service = service.replace("Application::getInstance()", "m_application")
+header = header.replace("EVO_PLAYBACK_CONTROLLER_HPP", "HN_LIBRARY_CONTROLLER_HPP")
+for name, text in [("library_controller.hpp", '#include "evo/interfaces/IApplication.hpp"\n' + header),
+                   ("library_controller.cpp", service)]:
+    (out / name).write_text(notice + re.sub(r"\bPlaybackController\b", "LibraryPlaybackController", text))

@@ -102,3 +102,9 @@ HOST TESTED nella quinta prova con quattro eseguibili superati. Riferimenti prod
 ### Fase 3 — applicazione personalizzata
 
 HOST TESTED in build.lpyMmNDU. Passati media_test, transfer_test, queue_test, link_probe e app_test. Quest’ultimo esegue il ciclo adattato di EVO con SQLite e disegno FreeType, salva due schermate PNG 1920×1080 con etichetta DATI DI PROVA. Ispezione visiva di Home e Download. Un film ha 50% di visione e 25% di trasferimento. L’episodio completato non appare tra le visioni da riprendere. Verificati stick simulato, croce direzionale, conferma tenuta, limiti dell’elenco, ritorno con focus conservato, schermata vuota, DB danneggiato invariato, directory assente, errore di avvio e presentazione, chiusura idempotente. Il test usa una piattaforma in memoria e non esercita SDL2 PS5, pad reale, playback o rete. Su console verificare separatamente primo frame, input a caldo, riaggancio, uscita, volume applicativo, audio e sincronizzazione video.
+
+### D-020 — ripresa della sessione locale
+
+HOST TESTED su cinque eseguibili. app_test usa PlayerFixture solo sul sistema Linux. Le chiamate non previste nella fixture interrompono il test. Apertura negata per integrità insufficiente, errore del controller, ripresa a 51 secondi, seek indietro confermato a 27,125 secondi, scarto di anteprima, NaN, posizione oltre la durata e seek pendente. Il DB riaperto restituisce 27 125 ms. Controllati anche doppio aggancio, cambio di sorgente senza arrestare la nuova riproduzione, stato Finished esplicito, ripartenza da zero e fallimento di scrittura su DB in sola lettura.
+
+BUILD VERIFIED per sessione e adattatore nell’ELF. Oggetto del controller compilato e link parziale verificato separatamente. Nessun video decodificato, streaming reale, prova audio, sincronizzazione A/V o verifica su PS5.

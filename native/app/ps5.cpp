@@ -91,7 +91,7 @@ public:
 int main() {
     std::signal(SIGTERM, onStop);
     Console platform;
-    evo::Application app;
+    evo::HomeApplication app;
     // The pinned EVO app documents /download0. Only use it when the
     // platform actually exposes a writable app directory.
     struct stat info{};

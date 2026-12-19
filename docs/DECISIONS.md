@@ -71,3 +71,9 @@ Usare EVP SHA-256 di OpenSSL già nel profilo EVO. Distinguere riferimento assen
 Il 19 dicembre 2026 la Fase 3 passa dal solo link diagnostico a una build applicativa. La sequenza standard EVO inizializza anche funzioni che cambiano privilegi e carica servizi estranei alla milestone. Per rispettare i vincoli del progetto usiamo solo il sottoinsieme verificato di ciclo, macchine a stati, router e input. Il generatore Python opera esclusivamente durante la build su un checkout esterno in sola lettura. Le revisioni e il contenuto dei tre sorgenti estratti sono controllati. Una modifica upstream richiede una nuova revisione dei punti di estrazione.
 
 SDL2 e FreeType forniscono la prima uscita grafica. Rimangono da qualificare il percorso GPU HUI/RmlUi, le superfici video e l’integrazione del controller di riproduzione EVO. Il profilo ridotto non definisce l’architettura finale del renderer. Mantenere separati dati, disegno, piattaforma e player. Nessun decoder sostitutivo. Le schermate espongono solo azioni realmente collegate.
+
+## D-020 — Separare la sessione dal controller concreto
+
+Il primo profilo usava il nome evo::Application con un layout diverso dalla classe upstream. PlaybackController.cpp richiede esplicitamente l’istanza globale originale. Per evitare collisioni ABI, il profilo ora genera evo::HomeApplication e adatta il solo servizio multimediale in una classe distinta, evo::LibraryPlaybackController. Il costruttore riceve evo::IApplication&. Le 15 ricerche del singleton diventano chiamate all’interfaccia ricevuta. I sorgenti originali e la baseline restano intatti.
+
+Il ciclo riceve un controller opzionale dalla piattaforma. Se assente, nessuna azione di riproduzione viene esposta. Validare il servizio separatamente prima del link finale. Evitare due gestori simultanei dell’uscita video e chiamate di rete senza autorizzazione. Le sessioni di test non raggiungono il target.

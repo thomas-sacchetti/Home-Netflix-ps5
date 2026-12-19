@@ -27,3 +27,9 @@ EVO è idoneo per iniziare il porting controllato. Prima integrazione locale lim
 ## Applicazione del confine di riuso
 
 D-019, SOURCE VERIFIED. Riferimenti a core/src/Application.cpp della revisione fissata, righe 100–135 per l’ABI pad, 283–316 per la macchina a stati, 333–373 per le parti di avvio, 707–775 per la chiusura e 1362–2525 per i punti di dispatch del ciclo. La sequenza hardware completa della riga 419 è esclusa. Anche gli strumenti accessori dello script upstream non sono richiamati. ScreenManager.cpp 12–66, 214–268, 319 e 367–379 e StatefulScreen.cpp alimentano il profilo adattato. L’elenco esatto delle righe è in native/app/profile.py. La macchina di navigazione e la pila sono mantenute, la barra legacy e i suoi servizi restano fuori. EVO ui/src/evo_input.c viene compilato senza modifiche.
+
+### Verifica mirata del controller
+
+SOURCE VERIFIED in core/src/services/PlaybackController.cpp. Le righe 574–598 leggono stato e posizione, inclusa l’anteprima durante lo scrubbing. Le righe 824–900 aprono la sorgente, interrogano servizi dell’applicazione e impostano il percorso. Le righe 1819 e 2193 verificano no_history. La riga 2437 recupera il browser per l’avanzamento. La ricerca di Application::getInstance() ha trovato 15 accessi nel file.
+
+La verifica con llvm-nm --undefined-only --demangle ha prodotto 234 righe per l’oggetto originale e 233 per quello adattato, senza il singleton. Il link parziale include anche il codice estratto dagli archivi media e quindi ha una superficie diversa, con 409 righe di simboli esterni. Nessun nome residuo con prefissi av_, avformat_, avcodec_, swr_, sws_ o dav1d_. Restano per esempio evo_pb_is_active, g_pp_pb, evo_agc_runtime_set_hdr_static_peak, evo_provider_find, decodeImageBytes e NetworkStorageService::attachCredentials. Il numero totale include anche il runtime C/C++ e non corrisponde al numero di errori di un link finale.

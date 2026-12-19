@@ -1,6 +1,7 @@
 #pragma once
 
 #include "app/view.hpp"
+#include "app/session.hpp"
 #include <evo/interfaces/IApplication.hpp>
 #include <evo/screens/ScreenManager.hpp>
 #include <evo_input.h>
@@ -22,6 +23,7 @@ public:
     virtual bool next(Frame&) = 0;
     virtual bool present(const uint32_t*) = 0;
     virtual bool terminated() const = 0;
+    virtual evo::IPlaybackController* player() const { return nullptr; }
     virtual void stop() = 0;
 };
 
@@ -31,12 +33,12 @@ namespace evo {
 
 // Development profile of EVO's application. Its lifecycle methods are built
 // from the pinned upstream checkout by profile.py, never from a second SDK.
-class Application final : public IApplication {
+class HomeApplication final : public IApplication {
 public:
-    Application();
-    ~Application() override;
-    Application(const Application&) = delete;
-    Application& operator=(const Application&) = delete;
+    HomeApplication();
+    ~HomeApplication() override;
+    HomeApplication(const HomeApplication&) = delete;
+    HomeApplication& operator=(const HomeApplication&) = delete;
     int execute(hn::Platform& platform, const std::string& dbPath);
     bool initialize(int argc, char** argv) override;
     int run() override;
@@ -55,7 +57,10 @@ public:
     ISoundEffectEngine* getSoundEffectEngine() const override { return nullptr; }
     ISurroundTestService* getSurroundTestService() const override { return nullptr; }
     IFileSystemBrowser* getFileSystemBrowser() const override { return nullptr; }
-    IPlaybackController* getPlaybackController() const override { return nullptr; }
+    IPlaybackController* getPlaybackController() const override {
+        return m_platform ? m_platform->player() : nullptr;
+    }
+    bool trackOpenedLocal(const hn::MediaItem& item, const hn::LocalCopy& copy);
     IFileTransferService* getFileTransferService() const override { return nullptr; }
 
     const hn::Snapshot& snapshot() const { return m_snapshot; }
@@ -77,6 +82,8 @@ private:
     hn::Snapshot m_snapshot;
     std::string m_dbPath;
     sqlite3* m_db = nullptr;
+    hn::PlaybackSession m_session;
+    bool m_saved = true;
     evo_input m_input{};
     bool m_running = false;
     bool m_dirty = true;

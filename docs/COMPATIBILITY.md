@@ -66,3 +66,7 @@ La prova exFAT separata usa lo stesso staging verificato della baseline, senza m
 ## Profilo applicativo D-019
 
 BUILD VERIFIED per l’ELF del fork. SDL2 contiene SDL_ps5video.c.o. La prova host usa direttamente il canvas e non dimostra l’apertura della superficie SDL su console. Il link richiede dieci moduli dinamici, elencati in app-info.txt. I riferimenti a tastiera, IME, rete e audio non certificano la disponibilità delle funzioni. Compatibilità firmware 13.60, DualSense, 4K, riproduzione, installazione e formati del fork UNVERIFIED.
+
+### D-020 — verifica di collegamento
+
+L’oggetto del controller originale non può essere trattato come componente autonomo. La variante con dipendenza esplicita da IApplication elimina il riferimento all’istanza globale. Il link parziale non dimostra disponibilità dei moduli o dei servizi in esecuzione. Prima di combinare le superfici di SDL e del player verificare proprietario di VideoOut, sincronizzazione dei buffer, cambio di risoluzione e ordine di rilascio. Nessun supporto codec è dedotto dal solo collegamento di FFmpeg.

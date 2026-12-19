@@ -12,10 +12,10 @@ hn_font_end:
 ASM
 clang -c /tmp/hn/font.S -o /tmp/hn/font.o
 appflags=("${flags[@]}" -O2 -I/tmp/hn -isystem /evo/ui/include -isystem "$ports/include/freetype2")
-appsrc=(/tmp/hn/{lifecycle,router,screen}.cpp app/application.cpp app/view.cpp)
+appsrc=(/tmp/hn/{lifecycle,router,screen}.cpp app/application.cpp app/view.cpp app/session.cpp)
 clang -O2 -I/evo/ui/include -c /evo/ui/src/evo_input.c -o /tmp/hn/input.o
 clang++ "${appflags[@]}" -DHN_TEST_FIXTURES -isystem /tmp/headers "${appsrc[@]}" tests/app_test.cpp \
-    media.cpp download_queue.cpp transfer.cpp watch_store.cpp /tmp/hn/{input,font}.o \
+    media.cpp download_queue.cpp transfer.cpp watch_store.cpp evo_playback.cpp /tmp/hn/{input,font}.o \
     -l:libsqlite3.so.0 -l:libfreetype.so.6 -l:libpng16.so.16 -o /out/app_test
 /out/app_test
 "$sdk/bin/prospero-clang" -O2 -I/evo/ui/include -c /evo/ui/src/evo_input.c -o /tmp/hn/pad.o
@@ -28,9 +28,31 @@ clang++ "${appflags[@]}" -DHN_TEST_FIXTURES -isystem /tmp/headers "${appsrc[@]}"
 elf=/out/Home-Netflix-PS5.elf
 llvm-readelf -h -d "$elf" > /out/app-info.txt
 llvm-nm --demangle --defined-only "$elf" > /out/app-symbols.txt
-for symbol in 'evo::Application::run(' 'evo::ScreenManager::navigateTo(' 'hn::Canvas::draw(' \
+for symbol in 'evo::HomeApplication::run(' 'evo::ScreenManager::navigateTo(' 'hn::Canvas::draw(' \
+    'hn::PlaybackSession::sample(' 'hn::resumeLocal(' 'hn::playLocal(' \
     'hn::WatchStore::read(' 'hn::DownloadQueue::pending(' ' evo_input_update' ' SDL_CreateWindow'; do
     grep -Fq "$symbol" /out/app-symbols.txt
 done
 sha256sum "$elf" /out/*.png
 echo "PASS: Home-Netflix-PS5 linked, application symbols present (target not executed)"
+
+# Compile the adapted service separately. No placeholder services at link time.
+(
+    cd /evo
+    "$sdk/bin/prospero-clang++" -std=c++17 -O2 -fno-exceptions -fno-rtti \
+        -DEVO_TARGET_PS5=1 -DEVO_APP_MODULE=1 -DPP_4K_PRODUCT_STAGE=4 \
+        -Icore/include -Iinclude -Ipp/include -Iui/include -Iui_rml/include -Iui_kit/include \
+        -Imedia/include -Iaddons/include -I"$ports/include" \
+        -c /tmp/hn/library_controller.cpp -o /out/LibraryPlaybackController.o
+)
+llvm-nm --undefined-only --demangle /out/LibraryPlaybackController.o > /out/controller-imports.txt
+if grep -Fq 'evo::Application::getInstance()' /out/controller-imports.txt; then
+    echo "Unexpected dependency on the upstream singleton"
+    exit 1
+fi
+ld.lld -r /out/LibraryPlaybackController.o /out/evo_playback.o \
+    --start-group "$ports"/lib/lib{avformat,avcodec,swresample,avutil,swscale,dav1d}.a \
+    --end-group -o /tmp/hn/controller-media.o
+llvm-nm --undefined-only --demangle /tmp/hn/controller-media.o > /out/media-imports.txt
+sha256sum /out/LibraryPlaybackController.o
+echo "PASS: isolated EVO controller and partial media link, not in application ELF"

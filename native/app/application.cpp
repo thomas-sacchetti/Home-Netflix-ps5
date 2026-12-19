@@ -12,7 +12,7 @@ constexpr size_t MaxRows = 512;
 
 class LibraryScreen final : public StatefulScreen {
 public:
-    LibraryScreen(Application& owner, ScreenId screen)
+    LibraryScreen(HomeApplication& owner, ScreenId screen)
         : StatefulScreen("HomeNetflix"), owner_(owner), id_(screen) {}
     ScreenId getScreenId() const override { return id_; }
     void onEntered() override { owner_.invalidate(); }
@@ -45,7 +45,7 @@ public:
                              id_ == ScreenId::MainMenu, row_);
     }
 private:
-    Application& owner_;
+    HomeApplication& owner_;
     ScreenId id_;
     int focus_ = 0;
     size_t row_ = 0;
@@ -98,7 +98,7 @@ bool loadSnapshot(sqlite3* db, Snapshot& data) {
 
 namespace evo {
 
-int Application::execute(hn::Platform& platform, const std::string& dbPath) {
+int HomeApplication::execute(hn::Platform& platform, const std::string& dbPath) {
     if (m_platform || m_shutdownDone) return 1;
     m_platform = &platform;
     m_dbPath = dbPath;
@@ -109,12 +109,12 @@ int Application::execute(hn::Platform& platform, const std::string& dbPath) {
     return run();
 }
 
-bool Application::initHardware() {
+bool HomeApplication::initHardware() {
     evo_input_reset(&m_input);
     return m_platform && m_platform->start() && m_canvas.open();
 }
 
-bool Application::initServices() {
+bool HomeApplication::initServices() {
     // No implicit migration of an existing DB. An unavailable or incompatible
     // database remains visible as an error, never as an empty collection.
     const bool temporary = m_dbPath.empty();
@@ -146,7 +146,7 @@ bool Application::initServices() {
     return true;
 }
 
-bool Application::initScreens() {
+bool HomeApplication::initScreens() {
     m_screenManager = std::make_unique<ScreenManager>();
     for (auto id : {ScreenId::MainMenu, ScreenId::RecentFiles, Downloads})
         m_screenManager->registerScreen(std::make_unique<LibraryScreen>(*this, id));
@@ -154,7 +154,13 @@ bool Application::initScreens() {
     return m_screenManager->getCurrentScreen() != nullptr;
 }
 
-void Application::releaseServices() {
+bool HomeApplication::trackOpenedLocal(const hn::MediaItem& item, const hn::LocalCopy& copy) {
+    return m_running && m_snapshot.storage != hn::Storage::Error &&
+           m_session.attach(getPlaybackController(), item, copy);
+}
+
+void HomeApplication::releaseServices() {
+    m_saved = m_session.close(hn::WatchStore(m_db));
     if (m_screenManager && m_screenManager->getCurrentScreen())
         m_screenManager->getCurrentScreen()->onExit();
     m_screenManager.reset();
@@ -168,7 +174,7 @@ void Application::releaseServices() {
         m_appFsm.setState(ApplicationState::Exiting);
 }
 
-uint32_t Application::buttons(const hn::Frame& frame) {
+uint32_t HomeApplication::buttons(const hn::Frame& frame) {
     using namespace PadButtons;
     auto mask = frame.buttons;
     if (frame.x < 64) mask |= Left;

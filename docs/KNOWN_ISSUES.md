@@ -22,3 +22,6 @@
 
 - Risolti i simboli mancanti del link SDL2 in D-019. La build applicativa è un profilo ridotto. La compatibilità fra presentazione SDL e video EVO, il renderer accelerato e la persistenza effettiva restano aperti. Il generatore usa intervalli di righe vincolati ai blob approvati. Nessun aggiornamento automatico della revisione.
 - La vista legge al massimo 512 righe per elenco all’avvio. Il servizio di playback operativo e la provenienza delle varianti e dei relativi digest restano da integrare.
+
+- D-020 ha rimosso la dipendenza diretta del controller adattato dal singleton EVO. Restano da collegare i servizi video, audio, metadati e sorgenti. Non avviare un secondo proprietario dell’uscita video. L’oggetto del controller non è incluso nell’ELF applicativo.
+- La sessione copre una singola apertura validata e la chiusura ordinata. Restano da provare il salvataggio periodico, gli arresti improvvisi, la segnalazione della fine reale del media e più aperture senza riavvio.

@@ -45,3 +45,7 @@ Le evidenze sui sorgenti e le condizioni sospese sono in [COMPATIBILITY.md](COMP
 ### D-019 — integrazione nel ciclo
 
 PLAT-001, AUTO-001 e BUILD-001 hanno un ELF applicativo locale BUILD VERIFIED. UI-001…004, PAD-001…003, SCR-002/008/009/013 e DB-001…003 sono parzialmente coperti dalle prove host. Si consultano posizioni e coda, con limiti espliciti in TESTING.md. MED-001 resta aperto. Nessun avvio video o comando di trasferimento nella prima build.
+
+### D-020 — collegamento al contratto del player
+
+MED-001, MED-004, DB-002 e MODE-003 IN PROGRESS. Sessione locale collegata al ciclo e provata con controller simulato. Il controller concreto è compilato come oggetto separato. Mancano ancora riproduzione reale, passaggio da streaming a locale e viceversa, avanzamento episodi e persistenza durante interruzioni improvvise.

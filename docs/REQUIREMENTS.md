@@ -72,7 +72,7 @@ Questo registro traduce il master prompt in requisiti verificabili senza ridurne
 | MED-001 | Riutilizzare un player PS5 nativo disponibile, non creare decoder video da zero. | La base selezionata avvia media locale mediante player integrato nella stessa app senza server esterno. | IN PROGRESS |
 | MED-002 | Valutare H.264, HEVC, VP9, AV1, AAC, AC3, EAC3, MP4, MKV e ulteriori formati sulla build concreta. | Matrice codec/container/profilo/risoluzione/audio con esito hardware, software o unsupported e log allegati. | NOT STARTED |
 | MED-003 | Verificare audio/video sync, seek, sottotitoli, tracce, memoria, durata, FHD/4K e HDR ove supportati. | Tutte le capacità hanno test per campione autorizzato e durata/firmware registrati; nessuna garanzia extrapolata. | NOT STARTED |
-| MED-004 | Supportare resume e episodio successivo se la base e i metadata lo permettono. | Ripresa persiste tra avvii e next episode segue ordinamento originale; in mancanza la UI comunica il limite. | NOT STARTED |
+| MED-004 | Supportare resume e episodio successivo se la base e i metadata lo permettono. | Ripresa persiste tra avvii e next episode segue ordinamento originale; in mancanza la UI comunica il limite. | IN PROGRESS |
 
 ## Prestazioni, sicurezza, build, test e licenze
 
@@ -135,3 +135,5 @@ Per la Fase 3 il modello, le regole di scelta e la persistenza della posizione h
 Per DL-001…005 e STO-001/003 le prove riguardano calcolo, risposte simulate, verifica del volume e spazio su host, riapertura della coda SQLite e controlli della lunghezza e del digest SHA-256 con riferimenti sintetici. Un ELF diagnostico collega i moduli. Restano aperti la risoluzione delle stagioni dalla fonte, gli esiti per episodio, i trasferimenti reali, la provenienza del riferimento per variante e la verifica del formato, il riavvio dell’app e le prove dei volumi su console.
 
 D-019 introduce il profilo applicativo parziale. Home, consultazione di visioni e download e navigazione sono HOST TESTED su fixture, vedere TESTING.md. La conferma apre un elenco. La riproduzione, la gestione dei lavori e la verifica su hardware restano aperte.
+
+D-020 verifica la posizione attraverso il contratto EVO e una fixture. Per MED-004 restano da accertare la posizione reale dopo seek e la transizione fra episodi. MODE-003 richiede ancora entrambi i percorsi effettivi.

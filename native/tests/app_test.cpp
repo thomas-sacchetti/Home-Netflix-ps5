@@ -1,10 +1,13 @@
 #include "app/application.hpp"
+#include "player_fixture.hpp"
 #include <sqlite3.h>
 #include <png.h>
 #include <cassert>
 #include <cstdio>
 #include <fstream>
 #include <iterator>
+#include <functional>
+#include <limits>
 
 using namespace hn;
 using namespace evo;
@@ -22,14 +25,17 @@ static void saveFrame(const uint32_t* frame, const char* path) {
 
 class Host final : public Platform {
 public:
-    Application& app;
+    HomeApplication& app;
     std::vector<uint32_t> input;
     std::vector<int> screens;
     size_t cursor = 0;
     int stops = 0;
     bool failStart = false, failDraw = false, capture = false;
     Storage storage = Storage::Error;
-    explicit Host(Application& a) : app(a) {}
+    PlayerFixture* controller = nullptr;
+    std::function<void(size_t)> tick;
+    IPlaybackController* player() const override { return controller; }
+    explicit Host(HomeApplication& a) : app(a) {}
     bool start() override {
         assert(app.getApplicationState() == ApplicationState::InitializingHardware);
         return !failStart;
@@ -37,6 +43,7 @@ public:
     bool next(Frame& frame) override {
         assert(app.getApplicationState() == ApplicationState::Running);
         if (cursor >= input.size()) return false;
+        if (tick) tick(cursor);
         frame.buttons = input[cursor++];
         if (frame.buttons == 0xffffffffu) { frame.buttons = 0; frame.x = 240; }
         frame.delta_ms = 16;
@@ -60,6 +67,63 @@ public:
     }
 };
 
+static void checkSession(const char* path) {
+    sqlite3* db = nullptr;
+    assert(sqlite3_open(path,&db) == SQLITE_OK);
+    WatchStore store(db);
+    MediaItem movie;
+    movie.key = {"movie", "17"};
+    movie.path = "test.mp4";
+    LocalCopy copy{movie.key, "/fixture", movie.path, true, true, true, true, true};
+    PlayerFixture player;
+    player.duration = 102;
+    copy.integrity_checked = false;
+    assert(!resumeLocal(player, store, movie, copy) && player.starts == 0);
+    copy.integrity_checked = true;
+    player.reject = true;
+    assert(!resumeLocal(player, store, movie, copy));
+    player.reject = false;
+    assert(resumeLocal(player, store, movie, copy) && player.position == 51);
+    assert(player.source.no_history && player.source.url == "/fixture/test.mp4");
+    HomeApplication app;
+    Host host(app);
+    host.controller = &player;
+    host.input = {0,0,0,0,0,0};
+    host.tick = [&](size_t i) {
+        if (i == 0) {
+            assert(app.trackOpenedLocal(movie, copy));
+            assert(!app.trackOpenedLocal(movie, copy));
+        }
+        if (i == 1) { player.state = PlaybackState::Paused; player.position = 27.125; }
+        if (i == 2) { player.state = PlaybackState::Scrubbing; player.position = 93; }
+        if (i == 3) { player.state = PlaybackState::Playing; player.position = std::numeric_limits<double>::quiet_NaN(); }
+        if (i == 4) player.position = 130;
+        if (i == 5) { player.state = PlaybackState::Seeking; player.position = 95; }
+    };
+    assert(app.execute(host,path) == 0 && player.stops == 1);
+    WatchPoint point;
+    assert(store.read(movie.key,point) == ReadResult::Found && point.position_ms == 27125);
+    assert(resumeLocal(player, store, movie, copy) && player.position == 27.125);
+    PlaybackSession session;
+    assert(session.attach(&player,movie,copy));
+    player.source.url = "/fixture/other.mp4";
+    player.position = 45;
+    assert(session.close(store) && player.stops == 1);
+    assert(store.read(movie.key,point) == ReadResult::Found && point.position_ms == 27125);
+    assert(resumeLocal(player, store, movie, copy));
+    assert(session.attach(&player,movie,copy));
+    player.state = PlaybackState::Finished;
+    assert(session.close(store) && player.stops == 2);
+    assert(store.read(movie.key,point) == ReadResult::Found && point.finished);
+    assert(resumeLocal(player,store,movie,copy) && player.position == 0);
+    assert(session.attach(&player,movie,copy));
+    player.position = 10;
+    assert(sqlite3_exec(db,"PRAGMA query_only=ON",nullptr,nullptr,nullptr) == SQLITE_OK);
+    assert(!session.close(store));
+    assert(sqlite3_close(db) == SQLITE_OK);
+    std::puts("PASS: IPlaybackController fixture, resume, sampling, source changes and close");
+}
+
 int main() {
     const char* path = "/tmp/app.sqlite";
     sqlite3* db = nullptr;
@@ -75,7 +139,7 @@ int main() {
     assert(queue.checkpoint({film,"test","\"v1\"",2,8}));
     assert(sqlite3_close(db) == SQLITE_OK);
 
-    Application app;
+    HomeApplication app;
     Host host(app);
     host.capture = true;
     host.input = {0,0,0xffffffffu,0,Cross,Cross,0,Down,0,Down,0,Circle,0,Left,0,Cross,0,Circle};
@@ -92,8 +156,9 @@ int main() {
     assert(WatchStore(db).read(film,point) == ReadResult::Found && point.position_ms == 51000);
     assert(sqlite3_close(db) == SQLITE_OK);
 
+    checkSession(path);
     for (int i=0; i<5; ++i) {
-        Application test;
+        HomeApplication test;
         Host platform(test);
         platform.failStart = i == 0;
         platform.failDraw = i == 1;

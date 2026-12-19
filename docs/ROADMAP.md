@@ -37,7 +37,7 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Fase 3 — Integrazione Home-Netflix-PS5
 
-**IN PROGRESS.** Nucleo C++17, adattatore del player, sonda di spazio e SQLite collegati in un ELF diagnostico. Regole di scelta, DB, stime, risposte simulate, coda, lunghezza e SHA-256 dei parziali riaperti testati su host. D-019 collega il nucleo al ciclo applicativo in un primo ELF personalizzato con viste native. Mancano controller multimediale, riferimenti per variante e conferma delle dipendenze in esecuzione. Verifica hardware anticipata preparata in TESTING.md.
+**IN PROGRESS.** Nucleo C++17, adattatore del player, sonda di spazio e SQLite collegati in un ELF diagnostico. Regole di scelta, DB, stime, risposte simulate, coda, lunghezza e SHA-256 dei parziali riaperti testati su host. D-019 collega il nucleo al ciclo applicativo in un primo ELF personalizzato con viste native. D-020 collega la sessione e compila il controller separato. Mancano il link completo del controller, riferimenti per variante e conferma delle dipendenze in esecuzione. Verifica hardware anticipata preparata in TESTING.md.
 
 ## Fase 4 — Design system e navigazione
 
@@ -77,4 +77,4 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Prossimo passo esatto
 
-Collegare la sessione di visione al contratto IPlaybackController di EVO e verificare la separazione tra apertura, aggiornamento della posizione e chiusura. Verificare anche la variante e i riferimenti di integrità. L’autorizzazione copre attività locali reversibili, build, test e commit. Push e prove sulla console richiedono ciascuno autorizzazione esplicita.
+Partire dagli import documentati in EVO_AUDIT.md. Separare il nucleo audio/video necessario all’apertura locale dai servizi di rete. Verificare chi possiede l’uscita video prima di integrare nel profilo una sessione reale. Associare variante e riferimenti di integrità ai lavori. L’autorizzazione copre attività locali reversibili, build, test e commit. Push e prove sulla console richiedono ciascuno autorizzazione esplicita.

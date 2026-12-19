@@ -184,3 +184,14 @@ In `.local/native/build.lpyMmNDU/`, build.log, app-info.txt, app-symbols.txt, In
 | link_probe.elf | `f0d0cd54c7603d6ea35e47286b2ef484fabf2b2313284420f931a7088080116b` |
 
 BUILD VERIFIED per il nuovo ELF64 x86-64 PIE. Verifiche con llvm-readelf -h -d, llvm-nm --demangle --defined-only e Get-FileHash. L’ELF diagnostico resta distinto da quello applicativo. Nessuna conversione, installazione, immagine exFAT o FPKG del fork in questa prova.
+
+## Profilo con sessione e prova del controller (D-020)
+
+Stesso comando WSL di D-019. Primo risultato in `.local/native/build.deI8Dmae/` con il controller originale separato. PlaybackController.o, 135 872 byte, SHA-256 `85fa3ef476cdec7f1f75bd973a108976f51a47fac545de0b9a8010624ec49d44`. Il successivo adattamento del servizio è riproducibile con native/verify.sh e native/app/build.sh. Ultimo esito in `.local/native/build.daFFbj03/`, uscita 0.
+
+| File | Byte | SHA-256 |
+|---|---:|---|
+| Home-Netflix-PS5.elf | 10 925 328 | `5a970912a310bbdbe09c26b61c41a19203b08130d764940b03ebe0366aa859d8` |
+| LibraryPlaybackController.o | 136 064 | `c11e43d1a9e72e067997f2c11d51897f3566e9e02ee7a2992bb851b5884eceb4` |
+
+Le due esecuzioni hanno prodotto lo stesso ELF applicativo. Get-FileHash conferma il digest dell’ultima. I due PNG e il link diagnostico hanno gli stessi hash di D-019. Nel binario principale llvm-nm conferma HomeApplication::run, PlaybackSession::sample, resumeLocal e playLocal. Non risultano il controller concreto o PlayerFixture. ld.lld esegue un link parziale con -r per il solo esperimento multimediale. Il risultato intermedio rimane temporaneo nel container. Si conservano controller-imports.txt, media-imports.txt e build.log. Il codice di uscita positivo non indica che tutti gli import siano risolti.
