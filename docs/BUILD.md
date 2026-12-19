@@ -232,3 +232,7 @@ MkPFS 1.0.0, commit `6cb8313dfe0c988ac52617794553f343243d3a56`, ambiente della b
 Dalla radice WSL, dopo D-021, eseguire `bash native/verify-stream.sh "$HOME/hnps5-phase2-EVO-baseline-local" .local/native/build.FBGImXdv`. Nessun nuovo link dell’ELF. Stesso container, rete disabilitata, OpenSSL 3.0.13 Linux, FFmpeg host e moduli video EVO. Certificato e chiave effimeri in tmpfs. Il remux faststart è eseguito solo dal generatore host, senza ricodifica.
 
 Output `.local/native/stream.MCLjPV9z/`, test.log e stream_test, SHA-256 dell’eseguibile `f52885e3a720feffa9a3af84b4645a95681094177c73e36cf84a3c4bfabd2190`. Input temporaneo stream.mp4 SHA-256 `4d441759fc089dc815d2837b38afab4b43bb6f7a16d978046342f5a88771d62d`.
+
+## D-024 — Prova incrementale di trasferimento
+
+Stesso comando WSL di D-023. `.local/native/stream.JtlUCk5W/` contiene test.log, stream_test SHA-256 `74a5670e3baef1d8e365128f180856f03c46d67146b8e001d5c996a3204010c5` e transfer_guard.o SHA-256 `eb1f922069a736bff39af45fe253ca33f12f9182d2207c643020ab92a97c7520`. Oggetto target compilato separatamente, nessun link nell’ELF di D-021. D-022 resta invariata. Nessuna nuova dipendenza esterna. Il confronto cmp è eseguito nel container prima del rilascio del tmpfs.

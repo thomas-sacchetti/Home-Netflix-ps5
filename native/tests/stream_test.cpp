@@ -8,6 +8,10 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cerrno>
+#include "transfer_guard.hpp"
+#include <sqlite3.h>
+#include <fcntl.h>
+#include <unistd.h>
 
 extern "C" {
 #include <libavformat/avformat.h>
@@ -165,9 +169,106 @@ void decode(bool interrupt) {
     av_freep(&io->buffer);
     avio_context_free(&io);
 }
+void transfer(const char* fullDigest, const char* prefixDigest) {
+    using namespace hn;
+    using Result = TransferResult;
+    const MediaKey key{"episode","synthetic-1"};
+    RemoteAccess access{key,true,true,false,true};
+    const std::string volume = "temporary";
+    const Bytes split = 32768;
+    Channel initial("fixture.invalid",true);
+    assert(initial.connect());
+    initial.input = std::fopen("stream.mp4","rb");
+    assert(initial.input && !std::fseek(initial.input,0,SEEK_END));
+    const Bytes length = std::ftell(initial.input);
+    assert(length > split);
+    std::rewind(initial.input);
+    const DirectReference selected{key,"fixture-320","\"fixture-a\"",length,fullDigest};
+    auto current = selected;
+    sqlite3* db = nullptr;
+    assert(sqlite3_open("jobs.sqlite",&db) == SQLITE_OK);
+    int fd = open("movie.part",O_CREAT|O_EXCL|O_RDWR,0600);
+    std::vector<PartialFile> jobs;
+    {
+        DownloadQueue queue(db);
+        assert(queue.initialize() && queue.enqueue({access},volume) && queue.pending(jobs));
+        const RangeReply first{206,selected.etag,0,split-1,length,split,true};
+        assert(fd >= 0 && jobs.size() == 1);
+        assert(receiveRange(queue,jobs[0],selected,current,access,first,volume,fd,"",
+            probeSpace("/tmp"),0,Channel::receive,&initial) == Result::Checkpointed);
+        assert(initial.delivered == static_cast<int>(split));
+    }
+    assert(!close(fd) && sqlite3_close(db) == SQLITE_OK);
+    Channel resumed("fixture.invalid",true);
+    assert(resumed.connect());
+    resumed.input = std::fopen("stream.mp4","rb");
+    assert(resumed.input && !std::fseek(resumed.input,split,SEEK_SET));
+    fd = open("movie.part",O_RDWR|O_NOFOLLOW);
+    assert(fd >= 0 && sqlite3_open("jobs.sqlite",&db) == SQLITE_OK);
+    DownloadQueue queue(db);
+    assert(queue.pending(jobs) && jobs.size() == 1 && jobs[0].committed == split);
+    RangeReply last{206,selected.etag,split,length-1,length,length-split,true};
+    auto space = probeSpace("/tmp");
+    auto resume = [&] {
+        return receiveRange(queue,jobs[0],selected,current,access,last,volume,fd,
+                            prefixDigest,space,0,Channel::receive,&resumed);
+    };
+    access.session_valid = false;
+    assert(resume() == Result::Denied);
+    access.session_valid = true;
+    current.variant = "fixture-other";
+    assert(resume() == Result::Changed);
+    current = selected;
+    current.full_sha256 = prefixDigest;
+    assert(resume() == Result::Changed);
+    current = selected;
+    last.status = 200;
+    assert(resume() == Result::InvalidPartial);
+    last.status = 206;
+    space.available = length-split-1;
+    assert(resume() == Result::NoSpace);
+    space = probeSpace("/tmp");
+    uint8_t original = 0;
+    assert(pread(fd,&original,1,6) == 1);
+    const uint8_t corrupt = original ^ 1;
+    assert(pwrite(fd,&corrupt,1,6) == 1 && resume() == Result::IntegrityError);
+    assert(pwrite(fd,&original,1,6) == 1 && resumed.sent == 0);
+    resumed.interrupted = true;
+    assert(resume() == Result::Interrupted && resumed.sent == 0);
+    resumed.interrupted = false;
+    assert(resume() == Result::ReadyForFormatCheck);
+    assert(queue.pending(jobs) && jobs[0].committed == length);
+    assert(!close(fd));
+
+    // Simulate a failure after a write but before the next durable checkpoint.
+    // Preserve unconfirmed bytes and never append on a second invocation.
+    const RemoteAccess other{{"movie","interrupted"},true,true,false,true};
+    assert(queue.enqueue({other},volume) && queue.pending(jobs) && jobs.size() == 2);
+    auto otherRef = selected;
+    otherRef.key = other.key;
+    Channel cut("fixture.invalid",true);
+    assert(cut.connect());
+    cut.input = std::fopen("stream.mp4","rb");
+    assert(cut.input);
+    fd = open("interrupted.part",O_CREAT|O_EXCL|O_RDWR,0600);
+    const RangeReply first{206,selected.etag,0,split-1,length,split,true};
+    auto attempt = [&] {
+        return receiveRange(queue,jobs[1],otherRef,otherRef,other,first,volume,fd,"",
+            space,0,[](void* ctx,uint8_t* buf,int cap) {
+                if (static_cast<Channel*>(ctx)->delivered >= 8192) return AVERROR(ETIMEDOUT);
+                return Channel::receive(ctx,buf,cap);
+            },&cut);
+    };
+    assert(fd >= 0 && attempt() == Result::Interrupted && cut.delivered == 8192);
+    assert(queue.pending(jobs) && jobs[1].committed == 0);
+    assert(attempt() == Result::InvalidPartial && lseek(fd,0,SEEK_END) == 8192);
+    assert(!close(fd) && sqlite3_close(db) == SQLITE_OK);
+    std::puts("PASS: TLS body, SQLite reopen, renewed access, variant, space, prefix and complete digest");
+}
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    assert(argc == 3);
     {
         Channel wrong("wrong.invalid",true);
         assert(!wrong.connect() && SSL_get_verify_result(wrong.rx) == X509_V_ERR_HOSTNAME_MISMATCH);
@@ -178,5 +279,6 @@ int main() {
     }
     decode(false);
     decode(true);
+    transfer(argv[1],argv[2]);
     std::puts("PASS: TLS trust and hostname rejection, progressive decode, 144 frames, injected timeout");
 }

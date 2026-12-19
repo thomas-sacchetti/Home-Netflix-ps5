@@ -37,3 +37,7 @@ Mancano il contratto di avvio consentito, metadati applicativi validati e prova 
 ## D-023 — Limiti del test TLS
 
 L'indice MP4 iniziale è un prerequisito della fixture. Con indice finale, formati segmentati o necessità di range rivalutare separatamente il trasporto. La sonda rileva un timeout iniettato e non esegue recupero automatico o gestione di sessione. La fiducia temporanea è confinata al test.
+
+## D-024 — Dipendenze della ripresa reale
+
+Un ETag forte da solo non attesta la variante o i byte. Non è documentato che la fonte originale renda disponibili identificatori di rappresentazione stabili e digest per file o prefisso. Il test mantiene la scelta in memoria, senza migrare il DB. I byte oltre il checkpoint richiedono riconciliazione esplicita. Nessuna promozione a copia offline o prova su volumi PS5.

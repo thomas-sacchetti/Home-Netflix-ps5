@@ -91,3 +91,7 @@ Conservare il profilo ELF di D-021 e produrre, separatamente, una exFAT di dati 
 ## D-023 — Verificare il trasporto senza aprire la rete dell’app
 
 Prova separata e ripetibile su host. Usare TLS autenticato su BIO in memoria con un MP4 sintetico e un ingresso AVIO non ricercabile. Non esporre uno schema URL o un’opzione per disattivare la verifica. Non riutilizzare i certificati di test nell’app. Il risultato misura la fattibilità del primo frame con indice MP4 iniziale. La scelta del protocollo per la fonte rimane subordinata a modalità di accesso documentate e autorizzate.
+
+## D-024 — Ricezione di un intervallo con vincolo di variante
+
+Per la sonda di download su file diretto, confrontare scelta originaria e riferimento aggiornato per chiave, variante, ETag forte, lunghezza e SHA-256 integrale. Verificare anche i byte già presenti contro un riferimento indipendente per quell’esatto prefisso prima di aggiungerne altri. Il chiamante deve fornire autorizzazione aggiornata, file in scrittura esclusiva, spazio prenotato e risposta già delimitata. Nessun dato di sessione nel DB. Non dedurre disponibilità di digest o supporto Range dalla fonte. Senza riferimenti attendibili questo percorso resta disabilitato. La persistenza della scelta richiede una decisione sullo schema dopo aver verificato il contratto della fonte.

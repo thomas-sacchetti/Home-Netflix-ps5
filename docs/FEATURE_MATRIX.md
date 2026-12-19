@@ -61,3 +61,7 @@ DIST-002, DIST-004, DIST-005 IN PROGRESS. Generazione ripetuta e rilettura ident
 ### D-023 — Fattibilità streaming
 
 SEC-001, STR-001 e STR-002 IN PROGRESS per la sola sonda host. TLS autenticato e frame progressivo verificati su input sintetico. Integrazione, diritti, endpoint e sessioni della fonte restano da accertare.
+
+### D-024 — Download diretto sperimentale
+
+DL-003…005 e STO-003 IN PROGRESS. Scrittura e ripresa HOST TESTED su trasporto TLS in memoria con modello di risposta sintetico e SQLite reale. Resta da qualificare la provenienza del riferimento per variante. Nessun comando di download o accesso in rete abilitato nell’app.

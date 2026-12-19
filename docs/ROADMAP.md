@@ -61,7 +61,7 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Fase 9 — Gestione dei media
 
-**IN PROGRESS solo per le prove anticipate di Fase 3.** Importazione e trasferimenti autorizzati, spazio, progressi, cancellazione/ripresa solo se supportate, sicurezza filesystem e recovery. Applicare DL-001…006 e STO-001…003 per film, episodi e stagioni, con ripartenza e verifica di integrità.
+**IN PROGRESS.** D-024 verifica il trasferimento di un file diretto sintetico su TLS in memoria e il recupero della coda SQLite. Restano da qualificare riferimenti e permessi reali, persistenza della variante, cancellazione e recupero degli scarti. Applicare DL-001…006 e STO-001…003 a film, episodi e stagioni.
 
 ## Fase 10 — Ottimizzazione e QA
 
@@ -77,4 +77,4 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Prossimo passo esatto
 
-D-022 ha verificato il contenitore di sviluppo e preparato il piano hardware. Qualificare l’avvio solo in ambiente consentito. Nel frattempo associare variante e riferimenti di integrità ai lavori prima della ripresa, con prove locali indipendenti dalla fonte. Push e prove sulla console richiedono ciascuno autorizzazione esplicita.
+Per la fonte originale ottenere evidenza delle operazioni autorizzate e dei dati realmente disponibili per la scelta della variante e l’integrità. Per il target confermare un contratto di avvio autorizzato, import e percorsi prima di proporre la prova D-022. In parallelo proseguire il design TV e la navigazione su host, senza abilitare azioni di rete prive di supporto. Push e prove sulla console richiedono ciascuno autorizzazione esplicita.
