@@ -236,3 +236,9 @@ Output `.local/native/stream.MCLjPV9z/`, test.log e stream_test, SHA-256 dell’
 ## D-024 — Prova incrementale di trasferimento
 
 Stesso comando WSL di D-023. `.local/native/stream.JtlUCk5W/` contiene test.log, stream_test SHA-256 `74a5670e3baef1d8e365128f180856f03c46d67146b8e001d5c996a3204010c5` e transfer_guard.o SHA-256 `eb1f922069a736bff39af45fe253ca33f12f9182d2207c643020ab92a97c7520`. Oggetto target compilato separatamente, nessun link nell’ELF di D-021. D-022 resta invariata. Nessuna nuova dipendenza esterna. Il confronto cmp è eseguito nel container prima del rilascio del tmpfs.
+
+## D-025 — Controlli grafici incrementali
+
+Da WSL, eseguire `bash native/verify.sh "$HOME/hnps5-phase2-EVO-baseline-local" --app-host`. Output `.local/native/views.lzYKVVIV/`, app_test SHA-256 `ff60cff73cf578a7d26c79c8246a6446b44b9370fb49a938eec9fc5ac295d657`. Dodici PNG con hash nel build.log. home-return.png SHA-256 `16925a73b79c2874386176bbc711bdd19f6fe71b9f94896872354d9e21c7f763` e player.png invariata rispetto a D-021.
+
+Regressione del comando completo senza --app-host in `.local/native/build.WCOGg4XE/`. Cinque eseguibili host superati. BUILD VERIFIED per il medesimo ELF di D-021, SHA-256 `a50f6344c2ae4b13e0e02e5c4f83c09c462f786496c99b06d9dba0ce39e19d14`. MP4 invariato. D-022 resta rappresentativa di questi due file. Le sonde D-023/024 si eseguono separatamente con verify-stream.sh.

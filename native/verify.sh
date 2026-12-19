@@ -4,6 +4,12 @@ set -euo pipefail
 
 evo=$(cd "${1:?Pass the EVO checkout directory}" && pwd -P)
 root=$(cd "$(dirname "$0")/.." && pwd -P)
+profile=${2:-full}
+case "$profile" in
+    full) prefix=build ;;
+    --app-host) prefix=views ;;
+    *) echo "Use full or --app-host" >&2; exit 2 ;;
+esac
 image=sha256:e8e3130a2d0a1d630c6e834f54e5569b43b721403fc52a4792ec582d9abf3f66
 revision=e94b9306f3a18f4aef6369e80f11644ea7f53992
 ui=47f4b9868c33264716b2e92922b0d2c9d0f2ab0f
@@ -17,10 +23,11 @@ docker volume inspect evoplayer_ps5_sdk >/dev/null
 docker image inspect "$image" >/dev/null
 bash "$root/native/host-media.sh"
 mkdir -p "$root/.local/native"
-out=$(mktemp -d "$root/.local/native/build.XXXXXXXX")
+out=$(mktemp -d "$root/.local/native/$prefix.XXXXXXXX")
 echo "Output: $out"
 
 docker run --rm --pull=never --network=none --read-only --user "$(id -u):$(id -g)" \
+    -e "HN_PROFILE=$profile" \
     --mount "type=bind,src=$HOME/hnps5-host-ffmpeg-7.1.1/prefix,dst=/hostff,readonly" \
     --mount "type=bind,src=$evo/third_party/ps5-homebrew-ui/third_party/fonts,dst=/fonts,readonly" \
     --tmpfs /tmp:rw,nosuid,size=256m --mount type=volume,src=evoplayer_ps5_sdk,dst=/opt/ps5-payload-sdk,readonly \
@@ -38,6 +45,10 @@ mkdir /tmp/headers
 cp "$ports/include/sqlite3.h" /tmp/headers/
 ln -s "$ports/include/openssl" /tmp/headers/openssl
 hostlibs=(-l:libsqlite3.so.0 -l:libcrypto.so.3)
+if [[ "$HN_PROFILE" == --app-host ]]; then
+    source /src/app/build.sh
+    exit 0
+fi
 clang++ "${flags[@]}" -isystem /tmp/headers "${sources[@]}" tests/media_test.cpp \
     "${hostlibs[@]}" -o /out/media_test
 /out/media_test /tmp/watch-fixture.sqlite

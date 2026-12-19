@@ -41,7 +41,7 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Fase 4 — Design system e navigazione
 
-**IN PROGRESS.** Prime viste e focus anticipati in Fase 3. Implementare token dark/red, componenti TV, stati accessibili, focus e percorsi DualSense nella UI della base selezionata. Validare almeno una schermata reale con fixture marcate.
+**IN PROGRESS.** Prime viste e focus anticipati in Fase 3. Implementare token dark/red, componenti TV, stati accessibili, focus e percorsi DualSense nella UI della base selezionata. Validare almeno una schermata reale con fixture marcate. D-025 verifica ritorno e focus dopo errore e scala 2× di sei stati su host. Restano leggibilità a distanza e prove su hardware.
 
 ## Fase 5 — Interfaccia completa
 

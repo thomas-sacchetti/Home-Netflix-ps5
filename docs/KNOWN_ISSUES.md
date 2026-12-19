@@ -41,3 +41,7 @@ L'indice MP4 iniziale è un prerequisito della fixture. Con indice finale, forma
 ## D-024 — Dipendenze della ripresa reale
 
 Un ETag forte da solo non attesta la variante o i byte. Non è documentato che la fonte originale renda disponibili identificatori di rappresentazione stabili e digest per file o prefisso. Il test mantiene la scelta in memoria, senza migrare il DB. I byte oltre il checkpoint richiedono riconciliazione esplicita. Nessuna promozione a copia offline o prova su volumi PS5.
+
+## D-025 — Verifica visiva residua
+
+Lo scaling puntuale usato per il controllo dei pixel non predice la qualità di filtraggio di SDL sulla console. Restano da misurare leggibilità, area sicura, latenza del controller e frame time senza esportazione PNG.

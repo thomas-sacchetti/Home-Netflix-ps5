@@ -146,3 +146,9 @@ UNVERIFIED per rete fisica, HTTP, catene di fiducia e orologio della console, se
 HOST TESTED sul file di D-023. La sorgente di prova legge i byte da un MP4 temporaneo. Le intestazioni Range, la variante e i permessi sono simulati. Digest prodotti con sha256sum sul file originario prima del trasferimento. Primo intervallo di 32 768 byte, fsync, chiusura e riapertura di SQLite e file, nuova sessione TLS, controllo dei byte già presenti e ricezione fino a 600 771 byte. Verificati checkpoint finale, SHA-256 e cmp con il file originario.
 
 Rifiutati sessione scaduta, cambio di variante a ETag invariato, cambio del digest integrale, 200 sulla ripresa, spazio insufficiente e prefisso alterato a dimensione invariata. Timeout prima dei dati seguito da nuovo tentativo. Timeout dopo 8192 byte su un altro lavoro con checkpoint fermo a zero, byte conservati e seconda scrittura rifiutata. Ripetuti anche i test D-023. BUILD VERIFIED per il solo oggetto transfer_guard.o. Non è stato eseguito un download HTTP, un riavvio della console o il recupero della scelta da DB.
+
+## D-025 — Navigazione e superfici
+
+HOST TESTED. In aggiunta al percorso normale, selezionare Download, aprire la prova con Quadrato su file mancante, attendere lo stato di errore, premere Cerchio e verificare sia il bordo rosso della scheda scelta sia la destinazione effettiva di X. La prova impone il ritorno alla Home e il successivo ingresso in Download. Il caso non scrive nella libreria.
+
+Per home, continue, downloads, player, player-error e home-return vengono prodotte due catture ciascuna. Verificata per ogni pixel la corrispondenza con i quattro pixel di uscita dopo scaling software 2× con libswscale. Il test copre il ridimensionamento del canvas, senza riprodurre il driver video della PS5, l’overscan del televisore o una UI disegnata nativamente in 4K. L’esportazione dei PNG altera i tempi della prova. Non usare queste durate come benchmark.

@@ -76,3 +76,9 @@ Da Impostazioni → Archiviazione selezionare solo destinazioni verificate. Al d
 ## Prima verifica grafica anticipata in Fase 3
 
 Home, Continua a guardare e Download condividono il disegno a 1920×1080, font Inter SemiBold, sfondo a pellicola originale e accento #FF4051. Il focus indica la selezione con contorno o marcatore e variazione di superficie. Le viste distinguono memoria temporanea, archivio illeggibile e lista vuota. I numeri provengono dal DB aperto. Le catture host sono etichettate. L’anteprima non abilita la riproduzione. Restano da realizzare hero editoriale, poster, localizzazione completa, animazione, indicazione con icone di controller, misure a distanza TV, scaling 4K e verifica delle superfici accelerate.
+
+## D-025 — Revisione dell’interfaccia del player
+
+Catture host in `.local/native/views.lzYKVVIV/`. Revisione visiva a 1080p di home-return.png e player.png. Il bordo rosso di Download e l’icona conservano il focus dopo l’errore. La riga delle azioni distingue selezione, apertura e prova con Quadrato. Nella prova video la barra scura raggruppa posizione e comandi senza coprire il centro del fotogramma. Corretta la rappresentazione di ± 1 s. Le catture 2160p sono simulazioni verificate per corrispondenza dei pixel. La Home resta la prima vista di raccolta locale, in attesa di contenuti autorizzati, hero e poster.
+
+Comandi del profilo diagnostico in D-021. Quadrato apre il test dalla Home, X sospende o riprende, sinistra/destra richiedono un salto di un secondo e Cerchio chiude il test. Il comando è separato dalle azioni previste per i contenuti del catalogo. Non presentare la prova come streaming o come film in libreria.

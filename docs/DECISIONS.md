@@ -95,3 +95,7 @@ Prova separata e ripetibile su host. Usare TLS autenticato su BIO in memoria con
 ## D-024 — Ricezione di un intervallo con vincolo di variante
 
 Per la sonda di download su file diretto, confrontare scelta originaria e riferimento aggiornato per chiave, variante, ETag forte, lunghezza e SHA-256 integrale. Verificare anche i byte già presenti contro un riferimento indipendente per quell’esatto prefisso prima di aggiungerne altri. Il chiamante deve fornire autorizzazione aggiornata, file in scrittura esclusiva, spazio prenotato e risposta già delimitata. Nessun dato di sessione nel DB. Non dedurre disponibilità di digest o supporto Range dalla fonte. Senza riferimenti attendibili questo percorso resta disabilitato. La persistenza della scelta richiede una decisione sullo schema dopo aver verificato il contratto della fonte.
+
+## D-025 — Regressione TV indipendente dal link del target
+
+La modalità --app-host usa gli stessi input e gli stessi sorgenti applicativi, con piattaforma di test e catture PNG. Evita la ricompilazione del nucleo target e dell’oggetto monolitico per le iterazioni sulla navigazione. Non sostituisce la build completa per cambiamenti di ABI, dipendenze o codice della console.

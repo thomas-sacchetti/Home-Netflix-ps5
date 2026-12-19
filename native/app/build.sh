@@ -19,7 +19,9 @@ avlibs=(-lavformat -lavcodec -lswresample -lswscale -lavutil)
 for file in media/src/{evo_vdec_ffmpeg,evo_vdec_native,evo_dovi,evo_audio_resample}.c pp/src/pp_audio_clock.c; do
     name=$(basename "$file" .c)
     clang -O2 "${avflags[@]}" -I/hostff/include -c "/evo/$file" -o "/tmp/hn/host-$name.o"
-    "$sdk/bin/prospero-clang" -O2 "${avflags[@]}" -I"$ports/include" -c "/evo/$file" -o "/tmp/hn/ps5-$name.o"
+    if [[ "$HN_PROFILE" == full ]]; then
+        "$sdk/bin/prospero-clang" -O2 "${avflags[@]}" -I"$ports/include" -c "/evo/$file" -o "/tmp/hn/ps5-$name.o"
+    fi
 done
 /hostff/bin/ffmpeg -v error -f lavfi -i 'testsrc2=size=320x180:rate=24:duration=6' \
     -f lavfi -i 'sine=frequency=440:sample_rate=48000:duration=6' -c:v mpeg4 -threads 1 \
@@ -39,6 +41,10 @@ clang++ "${appflags[@]}" -DHN_TEST_FIXTURES -isystem /tmp/headers "${appsrc[@]}"
     -isystem /hostff/include /tmp/hn/host-*.o -L/hostff/lib -Wl,--start-group "${avlibs[@]}" -Wl,--end-group \
     integrity.cpp storage_posix.cpp -lm -pthread "${hostlibs[@]}" -l:libfreetype.so.6 -l:libpng16.so.16 -o /out/app_test
 timeout 40 /out/app_test
+if [[ "$HN_PROFILE" == --app-host ]]; then
+    sha256sum /out/*.png /out/app_test
+    return 0
+fi
 "$sdk/bin/prospero-clang" -O2 -I/evo/ui/include -c /evo/ui/src/evo_input.c -o /tmp/hn/pad.o
 "$sdk/bin/prospero-clang++" "${appflags[@]}" -isystem "$ports/include/SDL2" -isystem "$ports/include" \
     "${appsrc[@]}" app/ps5.cpp /tmp/hn/{pad,font}.o /out/{integrity,storage_posix}.o /out/libhn_media.a \

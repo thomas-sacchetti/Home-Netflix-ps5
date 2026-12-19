@@ -12,6 +12,9 @@
 #include <chrono>
 #include <unistd.h>
 #include <algorithm>
+extern "C" {
+#include <libswscale/swscale.h>
+}
 
 using namespace hn;
 using namespace evo;
@@ -24,6 +27,30 @@ static void saveFrame(const uint32_t* frame, const char* path) {
     img.height = Height;
     img.format = PNG_FORMAT_BGRA;
     assert(png_image_write_to_file(&img, path, 0, frame, 0, nullptr));
+    png_image_free(&img);
+
+    // Simulated 2x output from the app's fixed canvas. No claim of native
+    // 4K rendering, SDL driver behavior or TV overscan.
+    const std::string output = std::string(path).substr(0,std::string(path).size()-4)+"-2160p.png";
+    std::vector<uint32_t> scaled(4*Width*Height);
+    auto* scaler = sws_getContext(Width,Height,AV_PIX_FMT_BGRA,2*Width,2*Height,
+        AV_PIX_FMT_BGRA,SWS_POINT,nullptr,nullptr,nullptr);
+    const uint8_t* src[4] = {reinterpret_cast<const uint8_t*>(frame)};
+    uint8_t* dst[4] = {reinterpret_cast<uint8_t*>(scaled.data())};
+    const int stride[4] = {Width*4}, twice[4] = {Width*8};
+    assert(scaler && sws_scale(scaler,src,stride,0,Height,dst,twice) == 2*Height);
+    sws_freeContext(scaler);
+    for (int y=0; y<Height; ++y) {
+        for (int x=0; x<Width; ++x) {
+            const auto color = frame[y*Width+x];
+            const auto at = y*4*Width+x*2;
+            assert(scaled[at] == color && scaled[at+1] == color &&
+                   scaled[at+2*Width] == color && scaled[at+2*Width+1] == color);
+        }
+    }
+    img.width = 2*Width;
+    img.height = 2*Height;
+    assert(png_image_write_to_file(&img,output.c_str(),0,scaled.data(),0,nullptr));
     png_image_free(&img);
 }
 
@@ -68,6 +95,7 @@ public:
             if (number == 1) saveFrame(pixels, "/out/home.png");
             if (number == 3) saveFrame(pixels, "/out/downloads.png");
             if (number == 5) assert(pixels[710*Width+977] == 0xffff4051);
+            if (number == 7) saveFrame(pixels, "/out/continue.png");
         }
         return !failDraw;
     }
@@ -279,6 +307,35 @@ static void checkDecoder() {
         }
     };
     assert(repeat.execute(reopen,dbPath) == 0 && returns == 2 && sink.opens == sink.closes);
+    // Return from an unavailable file with the Download card still selected.
+    HomeApplication error;
+    Host recovery(error);
+    LocalPlayer absent(sink,"/tmp/unavailable.mp4",CheckSize,CheckDigest);
+    recovery.local = &absent;
+    recovery.input.resize(300);
+    recovery.input[1] = Right;
+    recovery.input[3] = Square;
+    size_t back = 0;
+    recovery.tick = [&](size_t i) {
+        usleep(10000);
+        const auto id = error.getScreenManager()->getCurrentScreenId();
+        if (id == ScreenId::Player && absent.getPlaybackState() == PlaybackState::Error) {
+            if (!back) back = i+2;
+            if (i == back) {
+                saveFrame(error.canvas().pixels(),"/out/player-error.png");
+                recovery.input[i] = Circle;
+            }
+        } else if (back && i == back+2) {
+            assert(id == ScreenId::MainMenu && error.canvas().pixels()[710*Width+977] == 0xffff4051);
+            saveFrame(error.canvas().pixels(),"/out/home-return.png");
+            recovery.input[i] = Cross;
+        } else if (back && i == back+3) {
+            assert(static_cast<int>(id) == 100);
+            recovery.input.resize(i+1);
+        }
+    };
+    assert(error.execute(recovery,dbPath) == 0 && back && recovery.screens.back() == 100);
+    std::puts("PASS: screen scaling, playback error, focus restoration and navigation");
     std::puts("PASS: EVO video, stereo PCM, pause, seek, exit, resume, back, EOF, failures, cleanup");
 }
 

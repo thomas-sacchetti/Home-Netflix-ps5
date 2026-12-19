@@ -65,3 +65,7 @@ SEC-001, STR-001 e STR-002 IN PROGRESS per la sola sonda host. TLS autenticato e
 ### D-024 — Download diretto sperimentale
 
 DL-003…005 e STO-003 IN PROGRESS. Scrittura e ripresa HOST TESTED su trasporto TLS in memoria con modello di risposta sintetico e SQLite reale. Resta da qualificare la provenienza del riferimento per variante. Nessun comando di download o accesso in rete abilitato nell’app.
+
+### D-025 — Verifica anticipata della UI
+
+UI-002/003 e PAD-001…003 parziali. HOST TESTED per il recupero del focus in caso di file assente e la scala 2× di sei stati. Nessuna prova fisica di DualSense, 4K o distanza dal televisore.
