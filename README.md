@@ -187,6 +187,6 @@ provider.
 
 Rights holders may report copyright-related concerns
 through the repository's GitHub Issues section.
----
+
 
 **Home-Netflix-PS5 — Your media. Your choice. Your console.**
