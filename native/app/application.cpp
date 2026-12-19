@@ -20,7 +20,9 @@ public:
         using namespace PadButtons;
         auto& router = *owner_.getScreenManager();
         if (id_ == ScreenId::MainMenu) {
-            if (pressed & Cross) {
+            if (pressed & Square) {
+                owner_.startCheck();
+            } else if (pressed & Cross) {
                 if (owner_.snapshot().storage != Storage::Error)
                     router.navigateTo(focus_ ? Downloads : ScreenId::RecentFiles);
             } else if (pressed & (Right | Left)) {
@@ -28,6 +30,13 @@ public:
                 if (next != focus_) owner_.invalidate();
                 focus_ = next;
             }
+        } else if (id_ == ScreenId::Player) {
+            auto* player = owner_.localPlayer();
+            if (pressed & Circle) owner_.endCheck();
+            else if (pressed & Cross) player->togglePause();
+            else if (pressed & (Left | Right))
+                player->seekTo(player->getPositionSeconds() + ((pressed & Right) ? 1 : -1));
+            owner_.invalidate();
         } else if (pressed & Circle) {
             router.navigateBack();
         } else {
@@ -41,6 +50,10 @@ public:
         return true;
     }
     void render(uint32_t*, int, int) override {
+        if (id_ == ScreenId::Player) {
+            owner_.canvas().video(*owner_.localPlayer());
+            return;
+        }
         owner_.canvas().draw(owner_.snapshot(), id_ == Downloads ? 1 : focus_,
                              id_ == ScreenId::MainMenu, row_);
     }
@@ -142,13 +155,24 @@ bool HomeApplication::initServices() {
         return true;
     }
     loaded.storage = temporary ? hn::Storage::Temporary : hn::Storage::Local;
+    // Keep diagnostic resume data entirely separate from real catalog IDs.
+    if (localPlayer()) {
+        const auto path = temporary ? std::string(":memory:") : m_dbPath + ".check";
+        if (sqlite3_open_v2(path.c_str(), &m_diagnostics, flags, nullptr) == SQLITE_OK) {
+            sqlite3_limit(m_diagnostics, SQLITE_LIMIT_LENGTH, 16384);
+            sqlite3_db_config(m_diagnostics, SQLITE_DBCONFIG_TRUSTED_SCHEMA, 0, nullptr);
+            sqlite3_db_config(m_diagnostics, SQLITE_DBCONFIG_DEFENSIVE, 1, nullptr);
+            loaded.checkEnabled = hn::WatchStore(m_diagnostics).initialize();
+        }
+        loaded.checkError = !loaded.checkEnabled;
+    }
     m_snapshot = std::move(loaded);
     return true;
 }
 
 bool HomeApplication::initScreens() {
     m_screenManager = std::make_unique<ScreenManager>();
-    for (auto id : {ScreenId::MainMenu, ScreenId::RecentFiles, Downloads})
+    for (auto id : {ScreenId::MainMenu, ScreenId::RecentFiles, Downloads, ScreenId::Player})
         m_screenManager->registerScreen(std::make_unique<LibraryScreen>(*this, id));
     m_screenManager->navigateTo(ScreenId::MainMenu);
     return m_screenManager->getCurrentScreen() != nullptr;
@@ -159,8 +183,35 @@ bool HomeApplication::trackOpenedLocal(const hn::MediaItem& item, const hn::Loca
            m_session.attach(getPlaybackController(), item, copy);
 }
 
+void HomeApplication::startCheck() {
+    if (!m_snapshot.checkEnabled || !localPlayer()) return;
+    m_snapshot.checkError = !m_check.openCheck(*localPlayer(),hn::WatchStore(m_diagnostics));
+    if (!m_snapshot.checkError) m_screenManager->navigateTo(ScreenId::Player);
+    invalidate();
+}
+
+void HomeApplication::tickPlayer() {
+    if (m_screenManager->getCurrentScreenId() != ScreenId::Player) return;
+    auto& player = *localPlayer();
+    m_check.sample();
+    auto state = player.getPlaybackState();
+    if (state == PlaybackState::Finished) endCheck();
+    else if (player.frameReady() || state != m_lastState) invalidate();
+    m_lastState = state;
+}
+
+void HomeApplication::endCheck() {
+    m_snapshot.checkError = !m_check.close(hn::WatchStore(m_diagnostics));
+    if (m_snapshot.checkError) m_saved = false;
+    m_screenManager->navigateBack();
+    invalidate();
+}
+
 void HomeApplication::releaseServices() {
-    m_saved = m_session.close(hn::WatchStore(m_db));
+    if (!m_check.close(hn::WatchStore(m_diagnostics))) m_saved = false;
+    if (m_diagnostics) sqlite3_close_v2(m_diagnostics);
+    m_diagnostics = nullptr;
+    if (!m_session.close(hn::WatchStore(m_db))) m_saved = false;
     if (m_screenManager && m_screenManager->getCurrentScreen())
         m_screenManager->getCurrentScreen()->onExit();
     m_screenManager.reset();

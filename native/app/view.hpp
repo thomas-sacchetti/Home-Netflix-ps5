@@ -8,6 +8,7 @@ struct FT_LibraryRec_;
 struct FT_FaceRec_;
 
 namespace hn {
+class LocalPlayer;
 
 constexpr int Width = 1920, Height = 1080;
 enum class Storage { Local, Temporary, Error };
@@ -21,6 +22,7 @@ struct Snapshot {
     std::vector<Row> watching;
     std::vector<Row> downloads;
     bool limited = false;
+    bool checkEnabled = false, checkError = false;
 };
 
 class Canvas {
@@ -30,6 +32,7 @@ public:
     ~Canvas() { close(); }
     uint32_t* pixels() { return image_.get(); }
     void draw(const Snapshot& data, int focus, bool home, size_t index);
+    void video(LocalPlayer& player);
 private:
     std::unique_ptr<uint32_t[]> image_;
     std::unique_ptr<uint32_t[]> background_;

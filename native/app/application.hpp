@@ -2,6 +2,7 @@
 
 #include "app/view.hpp"
 #include "app/session.hpp"
+#include "app/local_player.hpp"
 #include <evo/interfaces/IApplication.hpp>
 #include <evo/screens/ScreenManager.hpp>
 #include <evo_input.h>
@@ -23,7 +24,8 @@ public:
     virtual bool next(Frame&) = 0;
     virtual bool present(const uint32_t*) = 0;
     virtual bool terminated() const = 0;
-    virtual evo::IPlaybackController* player() const { return nullptr; }
+    virtual LocalPlayer* localPlayer() { return nullptr; }
+    virtual evo::IPlaybackController* player() { return localPlayer(); }
     virtual void stop() = 0;
 };
 
@@ -66,6 +68,9 @@ public:
     const hn::Snapshot& snapshot() const { return m_snapshot; }
     hn::Canvas& canvas() { return m_canvas; }
     void invalidate() { m_dirty = true; }
+    void startCheck();
+    void endCheck();
+    hn::LocalPlayer* localPlayer() { return m_platform->localPlayer(); }
 
 private:
     void initStateMachine();
@@ -82,6 +87,10 @@ private:
     hn::Snapshot m_snapshot;
     std::string m_dbPath;
     sqlite3* m_db = nullptr;
+    sqlite3* m_diagnostics = nullptr;
+    hn::PlaybackSession m_check;
+    PlaybackState m_lastState = PlaybackState::Stopped;
+    void tickPlayer();
     hn::PlaybackSession m_session;
     bool m_saved = true;
     evo_input m_input{};

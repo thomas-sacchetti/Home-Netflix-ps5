@@ -1,4 +1,5 @@
 #include "app/session.hpp"
+#include "app/local_player.hpp"
 #include <cmath>
 
 namespace hn {
@@ -10,6 +11,20 @@ bool resumeLocal(evo::IPlaybackController& player, WatchStore store,
     if (read == ReadResult::Error) return false;
     const auto offset = read == ReadResult::Found && !previous.finished ? previous.position_ms : 0;
     return playLocal(player, item, copy, offset);
+}
+
+bool PlaybackSession::openCheck(LocalPlayer& player, WatchStore diagnosticStore) {
+    if (player_) return false;
+    const MediaKey key{"movie","hn-check-v1"};
+    WatchPoint previous;
+    const auto read = diagnosticStore.read(key, previous);
+    if (read == ReadResult::Error) return false;
+    const auto offset = read == ReadResult::Found && !previous.finished ? previous.position_ms : 0;
+    if (!player.startCheck(offset/1000.)) return false;
+    key_ = key;
+    path_ = player.getCurrentFilePath();
+    player_ = &player;
+    return true;
 }
 
 bool PlaybackSession::matches() const {

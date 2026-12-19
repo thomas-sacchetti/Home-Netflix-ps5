@@ -1,5 +1,6 @@
 #include "app/application.hpp"
 #include "player_fixture.hpp"
+#include "fixture.hpp"
 #include <sqlite3.h>
 #include <png.h>
 #include <cassert>
@@ -8,6 +9,9 @@
 #include <iterator>
 #include <functional>
 #include <limits>
+#include <chrono>
+#include <unistd.h>
+#include <algorithm>
 
 using namespace hn;
 using namespace evo;
@@ -34,7 +38,9 @@ public:
     Storage storage = Storage::Error;
     PlayerFixture* controller = nullptr;
     std::function<void(size_t)> tick;
-    IPlaybackController* player() const override { return controller; }
+    LocalPlayer* local = nullptr;
+    LocalPlayer* localPlayer() override { return local; }
+    IPlaybackController* player() override { return controller ? controller : Platform::player(); }
     explicit Host(HomeApplication& a) : app(a) {}
     bool start() override {
         assert(app.getApplicationState() == ApplicationState::InitializingHardware);
@@ -124,6 +130,158 @@ static void checkSession(const char* path) {
     std::puts("PASS: IPlaybackController fixture, resume, sampling, source changes and close");
 }
 
+// Consume real decoded PCM against a simulated device clock. No speakers.
+struct Sink final : AudioOutput {
+    using Clock = std::chrono::steady_clock;
+    Clock::time_point end{};
+    std::atomic<int> opens{0}, closes{0}, clears{0}, pauses{0}, total{0};
+    std::atomic<bool> signal{false};
+    bool fail = false, paused = false;
+    unsigned held = 0;
+    bool openAudio() override {
+        if (fail) return false;
+        ++opens;
+        paused = false;
+        end = Clock::now();
+        return true;
+    }
+    bool queueAudio(const int16_t* pcm, unsigned frames) override {
+        if (std::any_of(pcm,pcm+2*frames,[](int16_t s){return s != 0;})) signal = true;
+        end = std::max(end,Clock::now()) + std::chrono::microseconds(frames*1000000LL/48000);
+        total += frames;
+        return true;
+    }
+    unsigned queuedFrames() const override {
+        if (paused) return held;
+        auto us = std::chrono::duration_cast<std::chrono::microseconds>(end-Clock::now()).count();
+        return us > 0 ? unsigned(us*48000/1000000) : 0;
+    }
+    void pauseAudio(bool value) override {
+        if (value) { ++pauses; held = queuedFrames(); }
+        else end = Clock::now()+std::chrono::microseconds(held*1000000LL/48000);
+        paused = value;
+    }
+    void clearAudio() override { ++clears; held = 0; end = Clock::now(); }
+    void closeAudio() override { ++closes; }
+};
+
+static void checkDecoder() {
+    Sink sink;
+    const char* video = "/out/check.mp4";
+    LocalPlayer player(sink,video,CheckSize,CheckDigest);
+    assert(!player.startPlayback("https://example.invalid/a"));
+    assert(!player.startPlayback("/tmp/other.mp4"));
+    assert(!player.startCheck(-1));
+    struct Case { const char* path; uint64_t size; const char* digest; MediaError error; };
+    const Case cases[] = {
+        {"/tmp/missing.mp4",CheckSize,CheckDigest,MediaError::File},
+        {video,CheckSize,DamagedDigest,MediaError::File},
+        {"/tmp/damaged.mp4",DamagedSize,DamagedDigest,MediaError::Format},
+        {"/tmp/audio.mp4",AudioSize,AudioDigest,MediaError::Format},
+        {video,CheckSize,CheckDigest,MediaError::Output}
+    };
+    for (const auto& test : cases) {
+        sink.fail = true;
+        LocalPlayer broken(sink,test.path,test.size,test.digest);
+        assert(broken.startCheck(0));
+        for (int i=0; i<500 && broken.isActive(); ++i) usleep(5000);
+        assert(broken.getPlaybackState() == PlaybackState::Error);
+        assert(broken.error() == test.error);
+    }
+    sink.fail = false;
+    for (int i=0; i<4; ++i) {
+        assert(player.startCheck(0));
+        LocalPlayer second(sink,video,CheckSize,CheckDigest);
+        assert(!second.startCheck(0));
+        player.stopPlayback();
+    }
+    const char* dbPath = "/tmp/local.sqlite";
+    int64_t resume = 0;
+    for (int pass=0; pass<3; ++pass) {
+        HomeApplication app;
+        Host host(app);
+        host.local = &player;
+        host.input.resize(1000);
+        host.input[1] = Square;
+        int step = 0;
+        size_t paused = 0;
+        double frozen = 0;
+        bool frame = false;
+        host.tick = [&](size_t i) {
+            usleep(10000);
+            assert(player.getPlaybackState() != PlaybackState::Error);
+            if (i <= 1) return;
+            const auto time = player.getPositionSeconds();
+            if (app.getScreenManager()->getCurrentScreenId() == ScreenId::MainMenu) {
+                assert(pass != 0 && step == 3);
+                step = 4;
+                host.input.resize(i+1);
+                return;
+            }
+            if (player.getPlaybackState() == PlaybackState::Playing && time > 0.1 && !frame) {
+                assert(time*1000 >= resume-1);
+                const auto* pixels = app.canvas().pixels();
+                if (pixels[300*Width+132] == pixels[300*Width+1750]) return;
+                frame = true;
+                if (pass == 0) saveFrame(pixels,"/out/player.png");
+            }
+            if (!frame) return;
+            if (pass == 0) {
+                if (!step) { host.input[i] = Cross; paused = i; ++step; }
+                else if (i == paused+6) {
+                    assert(player.isPaused() && sink.pauses > 0);
+                    frozen = time;
+                } else if (i == paused+14) {
+                    assert(time == frozen);
+                    host.input[i] = Cross;
+                    ++step;
+                } else if (step == 2 && i > paused+16 && time > frozen) {
+                    host.input[i] = Right;
+                    ++step;
+                } else if (step == 3 && time > frozen+1) {
+                    host.input.resize(i+1); // app shutdown while playing
+                    ++step;
+                }
+            } else if (pass == 1 && time > resume/1000.+0.1) {
+                host.input[i] = Circle;
+                step = 3;
+            } else if (pass == 2) step = 3; // natural EOF
+        };
+        assert(app.execute(host,dbPath) == 0 && frame && step == 4);
+        assert(!app.snapshot().checkError && app.snapshot().watching.empty());
+        assert(player.getPlaybackState() == PlaybackState::Stopped && sink.opens == sink.closes);
+        sqlite3* db = nullptr;
+        assert(sqlite3_open("/tmp/local.sqlite.check",&db) == SQLITE_OK);
+        WatchPoint point;
+        assert(WatchStore(db).read({"movie","hn-check-v1"},point) == ReadResult::Found);
+        assert(point.position_ms > resume && point.finished == (pass == 2));
+        assert(sqlite3_close(db) == SQLITE_OK);
+        resume = point.position_ms;
+        std::printf("PASS: media cycle %d, position %lld ms, finished %d\n",
+                    pass+1,static_cast<long long>(resume),point.finished);
+    }
+    assert(sink.signal && sink.total > 200000 && sink.clears >= 3);
+    HomeApplication repeat;
+    Host reopen(repeat);
+    reopen.local = &player;
+    reopen.input.resize(600);
+    int returns = 0;
+    reopen.tick = [&](size_t i) {
+        usleep(10000);
+        assert(player.getPlaybackState() != PlaybackState::Error);
+        if (repeat.getScreenManager()->getCurrentScreenId() == ScreenId::MainMenu) {
+            if (returns == 2) reopen.input.resize(i+1);
+            else if (i && !reopen.input[i-1]) reopen.input[i] = Square;
+        } else if (player.getPositionSeconds() > 0.1+returns*0.2 && player.isActive()) {
+            assert(player.getPositionSeconds() < 2);
+            reopen.input[i] = Circle;
+            ++returns;
+        }
+    };
+    assert(repeat.execute(reopen,dbPath) == 0 && returns == 2 && sink.opens == sink.closes);
+    std::puts("PASS: EVO video, stereo PCM, pause, seek, exit, resume, back, EOF, failures, cleanup");
+}
+
 int main() {
     const char* path = "/tmp/app.sqlite";
     sqlite3* db = nullptr;
@@ -157,6 +315,7 @@ int main() {
     assert(sqlite3_close(db) == SQLITE_OK);
 
     checkSession(path);
+    checkDecoder();
     for (int i=0; i<5; ++i) {
         HomeApplication test;
         Host platform(test);

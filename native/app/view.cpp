@@ -1,4 +1,5 @@
 #include "app/view.hpp"
+#include "app/local_player.hpp"
 #include <ft2build.h>
 #include FT_FREETYPE_H
 #include <algorithm>
@@ -89,7 +90,8 @@ void Canvas::text(int x, int y, int size, uint32_t color, const std::string& val
     // Static Italian strings and numeric labels. Decode UTF-8 Latin-1 accents.
     for (size_t i = 0; i < value.size(); ++i) {
         unsigned code = static_cast<unsigned char>(value[i]);
-        if (code == 0xc3 && i+1 < value.size()) code = 0xc0 + (value[++i]&63);
+        if ((code == 0xc2 || code == 0xc3) && i+1 < value.size())
+            code = ((code & 31) << 6) | (value[++i]&63);
         if (FT_Load_Char(face_, code, FT_LOAD_RENDER)) continue;
         const auto g = face_->glyph;
         const auto& b = g->bitmap;
@@ -105,6 +107,34 @@ void Canvas::text(int x, int y, int size, uint32_t color, const std::string& val
         }
         x += g->advance.x >> 6;
     }
+}
+
+void Canvas::video(LocalPlayer& player) {
+    using State = evo::PlaybackState;
+    auto state = player.getPlaybackState();
+    if (!player.copyFrame(pixels())) std::fill_n(pixels(),Width*Height,0xff08090cu);
+    if (state == State::Error) {
+        std::memcpy(pixels(),background_.get(),Width*Height*sizeof(uint32_t));
+        const char* message = "Decodifica interrotta";
+        switch (player.error()) {
+            case MediaError::File: message = "Video di prova non disponibile"; break;
+            case MediaError::Output: message = "Uscita audio non disponibile"; break;
+            case MediaError::Format: message = "File danneggiato o formato non supportato"; break;
+            case MediaError::Seek: message = "Posizione non raggiungibile"; break;
+            default: break;
+        }
+        text(110,410,27,Red,"PROVA AUDIO E VIDEO");
+        text(108,501,53,White,message);
+        text(110,600,29,Muted,"O     Torna alla Home");
+        return;
+    }
+    rect(96,889,1728,128,18,0xff121219);
+    rect(130,916,1660,6,3,0xff46454f);
+    rect(130,916,int(16.6*player.getPercentage()),6,3,Red);
+    text(130,977,29,White,state == State::Opening ? "Apertura..." :
+         player.isPaused() ? "X     Riprendi" : state == State::Seeking ? "Ricerca..." : "X     Pausa");
+    text(530,977,27,Muted,"Sinistra / Destra     ± 1 s                O     Torna alla Home");
+    text(1510,977,25,White,"VIDEO DI PROVA");
 }
 
 void Canvas::draw(const Snapshot& data, int focus, bool home, size_t index) {
@@ -149,6 +179,8 @@ void Canvas::draw(const Snapshot& data, int focus, bool home, size_t index) {
                                            : (i ? "Nessun download" : "Nessuna visione in corso"));
         }
         text(110, 982, 27, Muted, "Sinistra / Destra     Seleziona                  X     Apri");
+        if (data.checkError) text(845,982,26,Red,"Errore di avvio o salvataggio della prova");
+        else if (data.checkEnabled) text(845,982,27,White,"Quadrato     Prova audio e video");
     } else {
         const auto& rows = focus ? data.downloads : data.watching;
         text(106, 273, 65, White, names[focus]);

@@ -25,3 +25,7 @@
 
 - D-020 ha rimosso la dipendenza diretta del controller adattato dal singleton EVO. Restano da collegare i servizi video, audio, metadati e sorgenti. Non avviare un secondo proprietario dell’uscita video. L’oggetto del controller non è incluso nell’ELF applicativo.
 - La sessione copre una singola apertura validata e la chiusura ordinata. Restano da provare il salvataggio periodico, gli arresti improvvisi, la segnalazione della fine reale del media e più aperture senza riavvio.
+
+## Dopo D-021
+
+La prova locale risolve il primo collegamento audio/video, il riconoscimento del termine e le riaperture previste in D-020. Resta separato il controller monolitico EVO. Da misurare latenza, memoria, durata delle operazioni SQLite e del join, drift, cambio di formato e frame persi. Il profilo limita il video a 1920 × 1080 e non gestisce tutti i casi di timestamp o interleaving. Seek durante pausa rinviato alla ripartenza. Nessun salvataggio periodico garantito. Confermare disponibilità di /app0, /download0, audio SDL, statfs e moduli a runtime.

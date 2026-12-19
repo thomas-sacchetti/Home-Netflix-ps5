@@ -49,3 +49,7 @@ PLAT-001, AUTO-001 e BUILD-001 hanno un ELF applicativo locale BUILD VERIFIED. U
 ### D-020 — collegamento al contratto del player
 
 MED-001, MED-004, DB-002 e MODE-003 IN PROGRESS. Sessione locale collegata al ciclo e provata con controller simulato. Il controller concreto è compilato come oggetto separato. Mancano ancora riproduzione reale, passaggio da streaming a locale e viceversa, avanzamento episodi e persistenza durante interruzioni improvvise.
+
+### D-021 — Primo player concreto
+
+MED-001, MED-004, DB-002 e MODE-003 restano parziali. HOST TESTED per il ciclo completo di un MP4 sintetico e PCM su dispositivo simulato. BUILD VERIFIED per il backend software EVO e la presentazione SDL dell’app. Nessun contenuto del catalogo viene esposto attraverso la prova. Mancano ancora selezione delle tracce, qualità, sottotitoli, continuità fra modalità e prove su console.

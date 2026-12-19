@@ -37,7 +37,7 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Fase 3 — Integrazione Home-Netflix-PS5
 
-**IN PROGRESS.** Nucleo C++17, adattatore del player, sonda di spazio e SQLite collegati in un ELF diagnostico. Regole di scelta, DB, stime, risposte simulate, coda, lunghezza e SHA-256 dei parziali riaperti testati su host. D-019 collega il nucleo al ciclo applicativo in un primo ELF personalizzato con viste native. D-020 collega la sessione e compila il controller separato. Mancano il link completo del controller, riferimenti per variante e conferma delle dipendenze in esecuzione. Verifica hardware anticipata preparata in TESTING.md.
+**IN PROGRESS.** Nucleo C++17, adattatore del player, sonda di spazio e SQLite collegati in un ELF diagnostico. Regole di scelta, DB, stime, risposte simulate, coda, lunghezza e SHA-256 dei parziali riaperti testati su host. D-019 collega il nucleo al ciclo applicativo in un primo ELF personalizzato con viste native. D-020 collega la sessione e compila il controller separato. D-021 integra il percorso software locale EVO nel profilo e verifica il ciclo su host. Restano i riferimenti per variante e la conferma delle dipendenze in esecuzione. Verifica hardware anticipata preparata in TESTING.md.
 
 ## Fase 4 — Design system e navigazione
 
@@ -53,7 +53,7 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Fase 7 — Integrazione player
 
-**NOT STARTED.** Collegare la UI al player già presente nella base, testare media locali autorizzati, controlli, seek, audio, sottotitoli, resume, episodio successivo e prestazioni misurate. Verificare MODE-001…003 e STR-001…004 su fixture autorizzate. Preferenza locale, scelta esplicita e ripresa comune.
+**IN PROGRESS.** Prova locale anticipata in D-021. Collegare la UI al player già presente nella base, testare media locali autorizzati, controlli, seek, audio, sottotitoli, resume, episodio successivo e prestazioni misurate. Verificare MODE-001…003 e STR-001…004 su fixture autorizzate. Preferenza locale, scelta esplicita e ripresa comune.
 
 ## Fase 8 — Catalogo e networking
 
@@ -77,4 +77,4 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Prossimo passo esatto
 
-Partire dagli import documentati in EVO_AUDIT.md. Separare il nucleo audio/video necessario all’apertura locale dai servizi di rete. Verificare chi possiede l’uscita video prima di integrare nel profilo una sessione reale. Associare variante e riferimenti di integrità ai lavori. L’autorizzazione copre attività locali reversibili, build, test e commit. Push e prove sulla console richiedono ciascuno autorizzazione esplicita.
+Preparare l’immagine exFAT sperimentale di D-021 e il piano hardware. Associare variante e riferimenti di integrità ai lavori. L’autorizzazione copre attività locali reversibili, build, test e commit. Push e prove sulla console richiedono ciascuno autorizzazione esplicita.

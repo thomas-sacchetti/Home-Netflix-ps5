@@ -108,3 +108,11 @@ HOST TESTED in build.lpyMmNDU. Passati media_test, transfer_test, queue_test, li
 HOST TESTED su cinque eseguibili. app_test usa PlayerFixture solo sul sistema Linux. Le chiamate non previste nella fixture interrompono il test. Apertura negata per integrità insufficiente, errore del controller, ripresa a 51 secondi, seek indietro confermato a 27,125 secondi, scarto di anteprima, NaN, posizione oltre la durata e seek pendente. Il DB riaperto restituisce 27 125 ms. Controllati anche doppio aggancio, cambio di sorgente senza arrestare la nuova riproduzione, stato Finished esplicito, ripartenza da zero e fallimento di scrittura su DB in sola lettura.
 
 BUILD VERIFIED per sessione e adattatore nell’ELF. Oggetto del controller compilato e link parziale verificato separatamente. Nessun video decodificato, streaming reale, prova audio, sincronizzazione A/V o verifica su PS5.
+
+## D-021 — Riproduzione di prova
+
+HOST TESTED su Linux nel container isolato. Superati media_test, transfer_test, queue_test, link_probe e app_test. Quest’ultimo mantiene il controller fittizio di D-020 e aggiunge test con veri demux, decodifica e ricampionamento, input sintetico e coda audio simulata a tempo reale. Video testsrc2 MPEG-4 Part 2, 320 × 180 a 24 fps con AAC 440 Hz, sei secondi. Controllati pixel distinti nella superficie, segnale PCM non nullo, oltre 200 000 campioni per canale accodati, pausa stabile, ripresa, seek avanti e rilascio del dispositivo simulato.
+
+Posizioni osservate nel DB riaperto in build.FBGImXdv dopo uscita durante la riproduzione, Cerchio e fine naturale rispettivamente 1292, 1417 e 6000 ms. Solo l’ultima è completata. Verificati ritorno alla Home, due ulteriori aperture nella stessa app, esclusione del secondo worker, arresto immediato ripetuto e rifiuto di URL, percorso diverso, offset negativo, file assente, digest errato, contenitore corrotto, file solo audio e uscita audio indisponibile. Il messaggio “moov atom not found” è atteso per il file corrotto. Revisione di player.png e correzione della visualizzazione del segno ±.
+
+BUILD VERIFIED per lo stesso codice e l’adattatore SDL target. UNVERIFIED per dispositivi reali, sincronismo percepito, decodifica assistita, H.264/HEVC, flussi lunghi o discontinui, arresto forzato e fonti remote.

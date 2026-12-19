@@ -56,7 +56,7 @@ lifecycle = (
         if (pressed || held || released) {
 """
     + app(1903, 1903) + "        }\n"
-    + "        if (!m_running) break;\n        m_session.sample();\n"
+    + "        if (!m_running) break;\n        m_session.sample();\n        tickPlayer();\n"
     + app(1944, 1944)
     + """        if (m_dirty || input.refresh || frame == 0) {
             m_dirty = false;

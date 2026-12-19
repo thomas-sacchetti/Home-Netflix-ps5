@@ -2,6 +2,7 @@
 #include "app/application.hpp"
 #include <SDL.h>
 #include "pad.hpp"
+#include "fixture.hpp"
 #include <algorithm>
 #include <csignal>
 #include <sys/stat.h>
@@ -13,7 +14,9 @@ namespace {
 volatile std::sig_atomic_t stopRequested = 0;
 void onStop(int) { stopRequested = 1; }
 
-class Console final : public hn::Platform {
+class Console final : public hn::Platform, public hn::AudioOutput {
+    SDL_AudioDeviceID device_ = 0;
+    hn::LocalPlayer player_{*this,"/app0/media/check.mp4",CheckSize,CheckDigest};
     SDL_Window* window_ = nullptr;
     SDL_Surface* bitmap_ = nullptr;
     int pad_ = -1;
@@ -27,6 +30,26 @@ class Console final : public hn::Platform {
             pad_ = scePadOpen(users[0], 0, 0, nullptr);
     }
 public:
+    hn::LocalPlayer* localPlayer() override { return &player_; }
+    bool openAudio() override {
+        if (!SDL_WasInit(SDL_INIT_AUDIO) && SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) return false;
+        SDL_AudioSpec want{};
+        want.freq = 48000;
+        want.format = AUDIO_S16SYS;
+        want.channels = 2;
+        want.samples = 1024;
+        device_ = SDL_OpenAudioDevice(nullptr,0,&want,nullptr,0);
+        if (!device_) return false;
+        SDL_PauseAudioDevice(device_,0);
+        return true;
+    }
+    bool queueAudio(const int16_t* pcm, unsigned frames) override {
+        return SDL_QueueAudio(device_,pcm,frames*4) == 0;
+    }
+    unsigned queuedFrames() const override { return SDL_GetQueuedAudioSize(device_)/4; }
+    void pauseAudio(bool paused) override { SDL_PauseAudioDevice(device_,paused); }
+    void clearAudio() override { SDL_ClearQueuedAudio(device_); }
+    void closeAudio() override { SDL_CloseAudioDevice(device_); device_ = 0; }
     bool start() override {
         SDL_SetMainReady();
         if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER) != 0) return false;
@@ -80,6 +103,7 @@ public:
     }
     bool terminated() const override { return stopRequested != 0; }
     void stop() override {
+        player_.stopPlayback();
         if (pad_ >= 0) scePadClose(pad_);
         if (bitmap_) SDL_FreeSurface(bitmap_);
         if (window_) SDL_DestroyWindow(window_);

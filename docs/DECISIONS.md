@@ -77,3 +77,9 @@ SDL2 e FreeType forniscono la prima uscita grafica. Rimangono da qualificare il 
 Il primo profilo usava il nome evo::Application con un layout diverso dalla classe upstream. PlaybackController.cpp richiede esplicitamente l’istanza globale originale. Per evitare collisioni ABI, il profilo ora genera evo::HomeApplication e adatta il solo servizio multimediale in una classe distinta, evo::LibraryPlaybackController. Il costruttore riceve evo::IApplication&. Le 15 ricerche del singleton diventano chiamate all’interfaccia ricevuta. I sorgenti originali e la baseline restano intatti.
 
 Il ciclo riceve un controller opzionale dalla piattaforma. Se assente, nessuna azione di riproduzione viene esposta. Validare il servizio separatamente prima del link finale. Evitare due gestori simultanei dell’uscita video e chiamate di rete senza autorizzazione. Le sessioni di test non raggiungono il target.
+
+## D-021 — Player locale nel ciclo EVO
+
+Il controller di D-020 richiama anche servizi globali di metadati, rendering e sorgenti. Rimane una sonda di link separata. Il profilo applicativo implementa IPlaybackController usando direttamente i moduli software EVO originali per video, ricampionamento e clock. Non importa gestori di privilegi, browser, provider alternativi o un secondo VideoOut. La singola finestra SDL presenta il canvas dell’interfaccia e il frame composto. La scelta vale per la prova locale. Conservare il percorso verso renderer accelerato, controllo tracce, qualità, sottotitoli e streaming autorizzato.
+
+Una prova sintetica richiamabile con Quadrato usa un file ben definito e un database diagnostico separato. Nessun record fittizio in libreria, nessuna autorizzazione dedotta da un hash. Non accettare un indirizzo remoto in questa interfaccia. Per file acquisiti aggiungere prima provenienza, variante, permessi, volume e riferimento di integrità attendibile.

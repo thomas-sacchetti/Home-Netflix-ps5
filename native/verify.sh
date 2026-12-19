@@ -15,11 +15,13 @@ git -C "$evo/third_party/ps5-homebrew-ui" diff --exit-code HEAD -- third_party/f
 test "$(git -C "$evo" rev-parse HEAD:third_party/ps5-homebrew-ui)" = "$ui"
 docker volume inspect evoplayer_ps5_sdk >/dev/null
 docker image inspect "$image" >/dev/null
+bash "$root/native/host-media.sh"
 mkdir -p "$root/.local/native"
 out=$(mktemp -d "$root/.local/native/build.XXXXXXXX")
 echo "Output: $out"
 
 docker run --rm --pull=never --network=none --read-only --user "$(id -u):$(id -g)" \
+    --mount "type=bind,src=$HOME/hnps5-host-ffmpeg-7.1.1/prefix,dst=/hostff,readonly" \
     --mount "type=bind,src=$evo/third_party/ps5-homebrew-ui/third_party/fonts,dst=/fonts,readonly" \
     --tmpfs /tmp:rw,nosuid,size=256m --mount type=volume,src=evoplayer_ps5_sdk,dst=/opt/ps5-payload-sdk,readonly \
     --mount "type=bind,src=$root/native,dst=/src,readonly" \
@@ -53,7 +55,8 @@ for source in "${sources[@]}"; do
     "$sdk/bin/prospero-clang++" "${flags[@]}" -DHN_SDK_STATFS -isystem "$ports/include" \
         -O2 -c "$source" -o "/out/${source%.cpp}.o"
 done
-# The storage probe is separate until its symbol is verified in the app runtime.
+# The storage probe stays outside the core archive. The app also needs
+# inspectPartial for the integrity object, but does not call probeSpace.
 llvm-ar rcs /out/libhn_media.a /out/media.o /out/watch_store.o /out/evo_playback.o /out/transfer.o /out/download_queue.o
 ld.lld -r /out/storage_posix.o "$sdk/target/lib/libc.a" -o /tmp/storage-linked.o
 llvm-nm --undefined-only /tmp/storage-linked.o > /out/storage-imports.txt

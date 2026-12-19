@@ -195,3 +195,18 @@ Stesso comando WSL di D-019. Primo risultato in `.local/native/build.deI8Dmae/` 
 | LibraryPlaybackController.o | 136 064 | `c11e43d1a9e72e067997f2c11d51897f3566e9e02ee7a2992bb851b5884eceb4` |
 
 Le due esecuzioni hanno prodotto lo stesso ELF applicativo. Get-FileHash conferma il digest dell’ultima. I due PNG e il link diagnostico hanno gli stessi hash di D-019. Nel binario principale llvm-nm conferma HomeApplication::run, PlaybackSession::sample, resumeLocal e playLocal. Non risultano il controller concreto o PlayerFixture. ld.lld esegue un link parziale con -r per il solo esperimento multimediale. Il risultato intermedio rimane temporaneo nel container. Si conservano controller-imports.txt, media-imports.txt e build.log. Il codice di uscita positivo non indica che tutti gli import siano risolti.
+
+## D-021 — Primo ELF con decodifica locale
+
+Da WSL, nella radice, eseguire `bash native/verify.sh "$HOME/hnps5-phase2-EVO-baseline-local"`. Lo script richiama automaticamente `bash native/host-media.sh`, riutilizza `~/hnps5-host-ffmpeg-7.1.1/prefix` e genera il filmato con filtri lavfi. Nessuna ricompilazione della baseline. Container e pin di D-019, Clang 18.1.3. Per la prova Linux l'aggiunta di storage_posix.cpp ha risolto inspectPartial richiesto da integrity.cpp. Il target collega entrambi gli oggetti. Verifiche simboli, applicazione, test e prova separata del controller documentate nel build.log.
+
+Output locale su D in `.local/native/build.FBGImXdv/`. BUILD VERIFIED, ELF x86-64 DYN. SHA-256 della singola esecuzione.
+
+| File | Byte se rilevati | SHA-256 |
+| --- | ---: | --- |
+| Home-Netflix-PS5.elf | 38 015 856 | `a50f6344c2ae4b13e0e02e5c4f83c09c462f786496c99b06d9dba0ce39e19d14` |
+| check.mp4 | 600 735 | `ce65b6810ddc6b549050c0d5791fe6dcc7915485672dbbadc350da45d67944d3` |
+| link_probe.elf | 10 214 136 | `7cd826609d9df24aa3fb74cf04437661708140dc2e76edff4cf6686897ecadfb` |
+| player.png | — | `4f7d4e8b3ea74e92e667994e4ab54fe773cae2f34ddf80758f9fea89f3cd9777` |
+
+application.sha256 registra ELF, MP4 e licenza Inter. app-info.txt contiene gli import dinamici, app-symbols.txt i simboli definiti, app-imports.txt quelli esterni. network-symbols.txt isola i sei controlli di disponibilità a link. Il fotogramma catturato dipende dal tempo di esecuzione. Gli artefatti rimangono esclusi da Git.

@@ -70,3 +70,7 @@ BUILD VERIFIED per l’ELF del fork. SDL2 contiene SDL_ps5video.c.o. La prova ho
 ### D-020 — verifica di collegamento
 
 L’oggetto del controller originale non può essere trattato come componente autonomo. La variante con dipendenza esplicita da IApplication elimina il riferimento all’istanza globale. Il link parziale non dimostra disponibilità dei moduli o dei servizi in esecuzione. Prima di combinare le superfici di SDL e del player verificare proprietario di VideoOut, sincronizzazione dei buffer, cambio di risoluzione e ordine di rilascio. Nessun supporto codec è dedotto dal solo collegamento di FFmpeg.
+
+## D-021 — Riscontro nell’ELF
+
+BUILD VERIFIED per ff_mov_demuxer, ff_mpeg4_decoder, ff_aac_decoder, SDL_QueueAudio e clock EVO. ff_https_protocol, ff_tls_protocol, ff_hls_demuxer, ff_dash_demuxer, SSL_CTX_set_verify e SSL_set1_host sono presenti. Nessun URL remoto passa al player di prova. Restano da verificare orologio, CA attendibili, hostname, catena, scadenze, timeout e redirect con fixture autorizzate prima di collegare la fonte. Nessuna conferma di mux MP4 per i download segmentati.
