@@ -132,4 +132,13 @@ Prima verifica con collegamento parziale in `.local/native/build.73gI5PuM/`. SHA
 
 ### Seconda verifica della Fase 3
 
-Lo stesso comando esegue anche transfer_test e compila cinque oggetti. Ultimo esito in `.local/native/build.hvjRVrEa/`. Quattro oggetti in libhn_media.a (24 574 byte, SHA-256 `8852937a33f7c3895119861c737b4a613d12accaec61c18810615d877c3a1154`). Sonda storage_posix.o separata (1 712 byte, SHA-256 `270e671f8b6d871aacf347bb7c1a153b3d5237d404774cc3f495db4587710807`). Log e altri hash in build.log. ld.lld -r con la libc dell’SDK ha risolto statfs. Gli import residui sono riportati da llvm-nm in storage-imports.txt e watch-imports.txt. Questa verifica non collega la libreria al runtime finale di EVO.
+Lo stesso comando esegue anche transfer_test e compila cinque oggetti. Esito di questa prova in `.local/native/build.hvjRVrEa/`. Quattro oggetti in libhn_media.a (24 574 byte, SHA-256 `8852937a33f7c3895119861c737b4a613d12accaec61c18810615d877c3a1154`). Sonda storage_posix.o separata (1 712 byte, SHA-256 `270e671f8b6d871aacf347bb7c1a153b3d5237d404774cc3f495db4587710807`). Log e altri hash in build.log. ld.lld -r con la libc dell’SDK ha risolto statfs. Gli import residui sono riportati da llvm-nm in storage-imports.txt e watch-imports.txt. Questa verifica non collega la libreria al runtime finale di EVO.
+
+### Terza verifica della Fase 3
+
+Stesso comando, aggiunta la suite queue_test. In `.local/native/build.HStmehb0/` sono disponibili build.log, elenchi degli import e sei oggetti. La sonda rimane separata. Il link parziale SQLite include watch_store.o e download_queue.o.
+
+| Artefatto | Byte | SHA-256 |
+|---|---:|---|
+| libhn_media.a (cinque oggetti) | 38 130 | `b29b841e25becd7eb342ce7bcb9432485794f6287163e70286caaa57c5b4b78c` |
+| download_queue.o | 12 600 | `8ebbba79b5a0bd6bfb729aaed5e3c0586ec4522c99b2780b7df2acf0778e81e7` |

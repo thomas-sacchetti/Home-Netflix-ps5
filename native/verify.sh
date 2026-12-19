@@ -26,7 +26,7 @@ set -o pipefail
 sdk=/opt/ps5-payload-sdk
 ports=$sdk/target/user/homebrew
 flags=(-std=c++17 -Wall -Wextra -Werror -fno-exceptions -fno-rtti -I. -isystem /evo/core/include)
-sources=(media.cpp watch_store.cpp evo_playback.cpp transfer.cpp storage_posix.cpp)
+sources=(media.cpp watch_store.cpp evo_playback.cpp transfer.cpp download_queue.cpp storage_posix.cpp)
 clang++ --version
 # Use only the portable SQLite declaration header with the host runtime.
 mkdir /tmp/headers
@@ -37,12 +37,15 @@ clang++ "${flags[@]}" -isystem /tmp/headers "${sources[@]}" tests/media_test.cpp
 clang++ "${flags[@]}" media.cpp transfer.cpp storage_posix.cpp tests/transfer_test.cpp \
     -o /out/transfer_test
 /out/transfer_test
+clang++ "${flags[@]}" -isystem /tmp/headers media.cpp transfer.cpp download_queue.cpp \
+    tests/queue_test.cpp -l:libsqlite3.so.0 -o /out/queue_test
+/out/queue_test /tmp/queue-fixture.sqlite
 for source in "${sources[@]}"; do
     "$sdk/bin/prospero-clang++" "${flags[@]}" -DHN_SDK_STATFS -isystem "$ports/include" \
         -O2 -c "$source" -o "/out/${source%.cpp}.o"
 done
 # The storage probe is separate until its symbol is verified in the app runtime.
-llvm-ar rcs /out/libhn_media.a /out/media.o /out/watch_store.o /out/evo_playback.o /out/transfer.o
+llvm-ar rcs /out/libhn_media.a /out/media.o /out/watch_store.o /out/evo_playback.o /out/transfer.o /out/download_queue.o
 ld.lld -r /out/storage_posix.o "$sdk/target/lib/libc.a" -o /tmp/storage-linked.o
 llvm-nm --undefined-only /tmp/storage-linked.o > /out/storage-imports.txt
 if grep -E '[[:space:]]stat(v)?fs$' /out/storage-imports.txt; then
@@ -53,7 +56,7 @@ echo "SDK statfs: partial link passed"
 llvm-ar t /out/libhn_media.a
 # Resolve SQLite references against the exact target archive, without
 # pretending that a relocatable link proves the app's runtime imports.
-ld.lld -r /out/watch_store.o "$ports/lib/libsqlite3.a" -o /tmp/watch-linked.o
+ld.lld -r /out/watch_store.o /out/download_queue.o "$ports/lib/libsqlite3.a" -o /tmp/watch-linked.o
 llvm-nm --undefined-only /tmp/watch-linked.o > /out/watch-imports.txt
 if grep -E '[[:space:]]sqlite3_' /out/watch-imports.txt; then
     echo "Unresolved SQLite calls" >&2

@@ -39,6 +39,8 @@ struct RangeReply {
     bool identity_encoding = false;
 };
 
+bool strongValidator(const std::string& tag);
+
 enum class ResumeDecision {
     AccessDenied, WrongVolume, ReviewPartial, RestartRequired, RetryLater, Append
 };

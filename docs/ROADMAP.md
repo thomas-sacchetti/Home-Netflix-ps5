@@ -37,7 +37,7 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Fase 3 — Integrazione Home-Netflix-PS5
 
-**IN PROGRESS.** Nucleo C++17, adattatore del player e posizione SQLite compilati. Regole di scelta, DB, stime e ripresa condizionale testati su host. Sonda di spazio verificata con link parziale. Mancano persistenza dei lavori, collegamento col ciclo nativo e conferma delle dipendenze in esecuzione. Verifica hardware anticipata preparata in TESTING.md.
+**IN PROGRESS.** Nucleo C++17, adattatore del player e posizione SQLite compilati. Regole di scelta, DB, stime e ripresa condizionale testati su host. Sonda di spazio verificata con link parziale. Coda persistente e riapertura del DB verificate su host. Mancano controllo dei file parziali, collegamento col ciclo nativo e conferma delle dipendenze in esecuzione. Verifica hardware anticipata preparata in TESTING.md.
 
 ## Fase 4 — Design system e navigazione
 
@@ -49,7 +49,7 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Fase 6 — Database e libreria locale
 
-**IN PROGRESS per la sola posizione, anticipata in Fase 3.** Modellare i campi originali, schema locale, preferiti, cronologia, progressi, copertine, file, migrazioni e recupero. Valutare concretamente SQLite e i moduli BFplayer senza integrare l'intero player. Separare progressi di visione e trasferimenti, persistere i lavori e le copie per volume. Applicare DATA-001/002 fin dallo schema iniziale.
+**IN PROGRESS per posizione e coda, anticipate in Fase 3.** Modellare i campi originali, schema locale, preferiti, cronologia, progressi, copertine, file, migrazioni e recupero. Valutare concretamente SQLite e i moduli BFplayer senza integrare l'intero player. Separare progressi di visione e trasferimenti, persistere i lavori e le copie per volume. Applicare DATA-001/002 fin dallo schema iniziale.
 
 ## Fase 7 — Integrazione player
 
@@ -77,4 +77,4 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Prossimo passo esatto
 
-Proseguire con la persistenza della coda per ID e volume e il collegamento al ciclo EVO in Fase 3 senza attendere il packaging definitivo. L’autorizzazione copre attività locali reversibili, build, test e commit. Push e prove sulla console richiedono ciascuno autorizzazione esplicita.
+Proseguire con la riconciliazione dei file parziali con la coda e il collegamento al ciclo EVO in Fase 3 senza attendere il packaging definitivo. L’autorizzazione copre attività locali reversibili, build, test e commit. Push e prove sulla console richiedono ciascuno autorizzazione esplicita.

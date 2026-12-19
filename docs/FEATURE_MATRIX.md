@@ -33,7 +33,7 @@ Dettagli e limiti sono in `ARCHITECTURE.md`, `DEPENDENCIES.md` e `COMPATIBILITY.
 |---|---|---|
 | MODE-001, MODE-002, MODE-003, ARCH-001 | Fonte Home-Netflix, file e URL distinti in EVO. Unificare scelta e posizione per ID, mantenere la percentuale di download separata. | IN PROGRESS, regole e posizione HOST TESTED su fixture |
 | STR-001, STR-002, STR-003, STR-004 | Il QR serve file locali. Serve una sorgente remota autorizzata per film/episodi, buffering, seek, varianti e tracce. EVO ha percorsi di apertura. | NOT STARTED, accesso reale BLOCKED |
-| DL-001, DL-002, DL-003, DL-004 | Le route originali avviano lavori per film, episodi e stagione. Aggiungere coda persistente, velocità, stime, comandi condizionali e recupero. | DL-001 NOT STARTED. DL-002…004 IN PROGRESS, stime e regole di ripresa HOST TESTED su fixture |
+| DL-001, DL-002, DL-003, DL-004 | Le route originali avviano lavori per film, episodi e stagione. Restano da collegare la fonte, il trasferimento, i comandi e il controllo dei file all’avvio. | IN PROGRESS, coda SQLite ordinata e riaperta, stime e regole di ripresa HOST TESTED su fixture |
 | DL-005, DL-006 | Verifica di completezza e compatibilità, visione senza servizi remoti e rimozione selettiva. L’estensione MP4 non basta. | NOT STARTED |
 | STO-001, STO-002, STO-003 | Da cartelle host a volumi interni/USB selezionabili dopo prove di spazio, permessi e persistenza. | STO-001/003 IN PROGRESS, sonda compilata e spazio su host. STO-002 NOT STARTED. HARDWARE TEST PENDING |
 | SCR-012, SCR-013 | Dettagli a doppia modalità, lista, ripresa e Download con badge offline. | NOT STARTED |

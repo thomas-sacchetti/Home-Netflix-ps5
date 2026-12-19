@@ -53,3 +53,7 @@ Implementata nel primo nucleo di Fase 3 e testata su host. Conservare posizione 
 ## D-015 — Separare sonda di spazio e decisione di ripresa
 
 La sonda usa statfs per il target, verificato con collegamento parziale. Mantenerla separata finché il runtime dell’app non è verificato. In assenza di una misura attendibile sospendere la scrittura. Per i file diretti adottare il criterio conservativo di ARCHITECTURE.md. Nessun riavvio automatico da zero in caso di versione diversa. Mantenere separato il trattamento dei segmenti HLS.
+
+## D-016 — Conservare la coda separatamente dalla posizione di visione
+
+Un lavoro pendente per coppia (type,id). L’ordine deriva dalla prima richiesta. Un reinvio sul medesimo volume conserva i byte già registrati. Per evitare spostamenti impliciti, rifiutare i conflitti di volume. Inserire gli episodi di una richiesta in un’unica transazione e annullarla se uno dei permessi manca. La riapertura restituisce lavori da ricontrollare. Non autorizza l’uso della rete o del file. La politica per gli errori per episodio durante i trasferimenti resta da implementare.

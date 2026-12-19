@@ -84,3 +84,5 @@ EVO `scripts/package-app.sh` 444–450 elenca inoltre gli archivi statici applic
 In Fase 3 `native/verify.sh` include dall’esterno gli header EVO core/include/evo/interfaces/IPlaybackController.hpp, IStatefulFeature.hpp e core/include/evo/Common.hpp. Non viene importata un’altra copia del player. Il test host usa l’header pubblico SQLite del volume SDK e la libreria Linux 3.45.1 del container. Il target usa l’archivio PacBrew 3.46.1.
 
 La sonda spazio usa le API standard di sistema dichiarate dai rispettivi header. Nessun sorgente BFplayer copiato. Il criterio di ripresa conservativo si riferisce a [RFC 9110, If-Range](https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.5) e [Content-Range](https://www.rfc-editor.org/rfc/rfc9110.html#section-14.4). Nessun client HTTP aggiunto.
+
+La coda dei lavori e le posizioni usano la stessa dipendenza SQLite. Il test di collegamento parziale include entrambi gli oggetti. La verifica di locking, sincronizzazione su disco e disponibilità del runtime resta necessaria.

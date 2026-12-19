@@ -15,7 +15,7 @@ WriteDecision checkSpace(Space volume, Bytes other_reservations, Bytes next_writ
     return WriteDecision::Allowed;
 }
 
-static bool strongValidator(const std::string& tag) {
+bool strongValidator(const std::string& tag) {
     if (tag.size() < 2 || tag.front() != '"' || tag.back() != '"') return false;
     for (std::size_t i = 1; i + 1 < tag.size(); ++i) {
         const unsigned char ch = tag[i];

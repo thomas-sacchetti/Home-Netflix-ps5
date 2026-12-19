@@ -114,3 +114,9 @@ Sorgenti e risorse comuni → compilazione → albero applicativo con manifest e
 `native/transfer.cpp` calcola stime sull’intervallo misurato e riserva logica per altri lavori e assemblaggio. Prima di ogni scrittura va acquisita una nuova misura e va serializzato l’aggiornamento delle prenotazioni. Per una ripresa servono permesso corrente di download sullo stesso contenuto, stesso volume, lunghezza effettiva coincidente con il checkpoint, risposta parziale coerente, rappresentazione non ricodificata e validatore forte invariato. Un esito diverso da Append non consente di scrivere in coda al file. Servono ancora identificazione stabile della variante, verifica dei byte precedenti, autenticazione e parser HTTP nel chiamante. Il controllo non interpreta segmenti HLS.
 
 `native/storage_posix.cpp` è una sonda indipendente. La build host usa statvfs, quella SDK statfs. Nessun volume viene abilitato dalla sola compilazione. Verificare in seguito le API effettivamente collegate dal runtime di EVO.
+
+### Coda locale dei lavori
+
+`native/download_queue.cpp` usa una connessione SQLite fornita dal chiamante. La tabella `hn_pending_v1` registra sequenza, tipo e ID originali, volume, ETag forte, byte confermati e dimensione totale. I valori iniziali sono zero e il validatore è vuoto. La chiave unica è (type,id). Gli episodi devono arrivare già ordinati e identificati dal provider. All’inserimento vengono verificati i permessi forniti e la richiesta è atomica. Non si persistono URL o credenziali.
+
+Il gestore dello storage dovrà confermare i byte scritti durevolmente prima di registrare il checkpoint. Rileggere la coda in ordine all’avvio e verificare volume, file, variante e permessi correnti prima di usare le regole di ripresa. Un record malformato interrompe la lettura senza restituire un elenco parziale. Un checkpoint al 100% richiede ancora verifica di integrità e finalizzazione.
