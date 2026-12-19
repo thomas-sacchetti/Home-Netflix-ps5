@@ -49,3 +49,7 @@ Accettata per lo sviluppo locale sulla base di [EVO_AUDIT.md](EVO_AUDIT.md). Usa
 ## D-014 — Ripresa locale distinta dal trasferimento
 
 Implementata nel primo nucleo di Fase 3 e testata su host. Conservare posizione in millisecondi e durata per tipo e ID in hn_watch_v1. La percentuale originale rimane intatta. Nessuna inferenza di disponibilità offline dal solo valore 100 o dallo stato completed. Prima di aprire il file il servizio di storage dovrà confermare volume e contenimento effettivo.
+
+## D-015 — Separare sonda di spazio e decisione di ripresa
+
+La sonda usa statfs per il target, verificato con collegamento parziale. Mantenerla separata finché il runtime dell’app non è verificato. In assenza di una misura attendibile sospendere la scrittura. Per i file diretti adottare il criterio conservativo di ARCHITECTURE.md. Nessun riavvio automatico da zero in caso di versione diversa. Mantenere separato il trattamento dei segmenti HLS.

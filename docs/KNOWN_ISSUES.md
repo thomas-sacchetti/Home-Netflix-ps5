@@ -17,5 +17,5 @@
 - Nessun tool globale installato. Nessun push, deploy o test hardware eseguito.
 - Risolto il rischio di perdere gli artefatti temporanei con archivio locale verificato su D. La copia è esclusa da Git. Vedere BUILD_BASELINE_EVO.md.
 - D-011 richiede percorsi di rete con TLS verificato, sessioni isolate e autorizzazioni distinte. La modalità di rete di EVO non è sufficiente senza verifica, come documentato in COMPATIBILITY.md. Il profilo minimal privilegia la lettura, da verificare assemblaggio MP4 e recupero dei parziali.
-- La capacità di misurare lo spazio e scrivere file persistenti su memoria interna o USB è UNVERIFIED su PS5. La presenza dei percorsi nel file browser non basta.
+- Sonda di spazio statfs compilata e collegata parzialmente con l’SDK. L’accesso effettivo e la scrittura su interno e USB restano UNVERIFIED. Non esiste ancora il trasferimento reale del provider o il recupero della coda dopo chiusura dell’app.
 - D-012 resta da provare tra formati e negli aggiornamenti. Una exFAT interna al contenitore non attesta un’immagine autonoma. La voce UFS2 `.ffpkg` di ShadowMount Plus è distinta dal pacchetto FPKG. La successiva prova separata su EVO ha convalidato i file dell’immagine autonoma sul solo host.

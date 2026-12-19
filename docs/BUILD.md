@@ -129,3 +129,7 @@ wsl -d Ubuntu-24.04 --cd ~ --exec bash /mnt/d/PS5_Projects/Home-Netflix-ps5/nati
 Lo script controlla HEAD e UI, usa l’ID dell’immagine di Fase 2, monta sorgenti e SDK in sola lettura e disabilita la rete nel container. Clang++ C++17 compila ed esegue le fixture. prospero-clang++ produce gli oggetti per il target, llvm-ar crea libhn_media.a. Il collegamento parziale con ld.lld risolve le chiamate SQLite e salva gli altri import in watch-imports.txt. Nessuna generazione automatica di immagini.
 
 Prima verifica con collegamento parziale in `.local/native/build.73gI5PuM/`. SHA-256 libhn_media.a `cafbc40476086dfb71b2df87e2753ac9f14a2ab4b7deb9c3cc0f6ea06ed4b3c5`, identico al primo archivio. Il container non consentiva l’esecuzione da /tmp. Il test host è stato eseguito da /out con DB temporaneo separato, senza modifica delle impostazioni.
+
+### Seconda verifica della Fase 3
+
+Lo stesso comando esegue anche transfer_test e compila cinque oggetti. Ultimo esito in `.local/native/build.hvjRVrEa/`. Quattro oggetti in libhn_media.a (24 574 byte, SHA-256 `8852937a33f7c3895119861c737b4a613d12accaec61c18810615d877c3a1154`). Sonda storage_posix.o separata (1 712 byte, SHA-256 `270e671f8b6d871aacf347bb7c1a153b3d5237d404774cc3f495db4587710807`). Log e altri hash in build.log. ld.lld -r con la libc dell’SDK ha risolto statfs. Gli import residui sono riportati da llvm-nm in storage-imports.txt e watch-imports.txt. Questa verifica non collega la libreria al runtime finale di EVO.

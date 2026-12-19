@@ -26,7 +26,7 @@ set -o pipefail
 sdk=/opt/ps5-payload-sdk
 ports=$sdk/target/user/homebrew
 flags=(-std=c++17 -Wall -Wextra -Werror -fno-exceptions -fno-rtti -I. -isystem /evo/core/include)
-sources=(media.cpp watch_store.cpp evo_playback.cpp)
+sources=(media.cpp watch_store.cpp evo_playback.cpp transfer.cpp storage_posix.cpp)
 clang++ --version
 # Use only the portable SQLite declaration header with the host runtime.
 mkdir /tmp/headers
@@ -34,11 +34,22 @@ cp "$ports/include/sqlite3.h" /tmp/headers/
 clang++ "${flags[@]}" -isystem /tmp/headers "${sources[@]}" tests/media_test.cpp \
     -l:libsqlite3.so.0 -o /out/media_test
 /out/media_test /tmp/watch-fixture.sqlite
+clang++ "${flags[@]}" media.cpp transfer.cpp storage_posix.cpp tests/transfer_test.cpp \
+    -o /out/transfer_test
+/out/transfer_test
 for source in "${sources[@]}"; do
-    "$sdk/bin/prospero-clang++" "${flags[@]}" -isystem "$ports/include" \
+    "$sdk/bin/prospero-clang++" "${flags[@]}" -DHN_SDK_STATFS -isystem "$ports/include" \
         -O2 -c "$source" -o "/out/${source%.cpp}.o"
 done
-llvm-ar rcs /out/libhn_media.a /out/*.o
+# The storage probe is separate until its symbol is verified in the app runtime.
+llvm-ar rcs /out/libhn_media.a /out/media.o /out/watch_store.o /out/evo_playback.o /out/transfer.o
+ld.lld -r /out/storage_posix.o "$sdk/target/lib/libc.a" -o /tmp/storage-linked.o
+llvm-nm --undefined-only /tmp/storage-linked.o > /out/storage-imports.txt
+if grep -E '[[:space:]]stat(v)?fs$' /out/storage-imports.txt; then
+    echo "Missing storage API" >&2
+    exit 1
+fi
+echo "SDK statfs: partial link passed"
 llvm-ar t /out/libhn_media.a
 # Resolve SQLite references against the exact target archive, without
 # pretending that a relocatable link proves the app's runtime imports.

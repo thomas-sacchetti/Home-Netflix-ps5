@@ -78,3 +78,9 @@ HOST TESTED sul checkout EVO invariato. Archivio 190 file senza differenze SHA-2
 - HOST TESTED tramite `native/verify.sh`, Clang 18.1.3, SQLite runtime Linux 3.45.1. Film ed episodio, selezione automatica ed esplicita, diritti indipendenti, supporto indisponibile, sessione scaduta, identità divergenti, percorsi malformati e sorgente EVO locale. SQLite su file temporaneo, campi distinti per tipo, chiavi con apici, seek indietro, riapertura, scritture rifiutate e stato precedente conservato.
 - BUILD VERIFIED per i tre oggetti target e libhn_media.a. Il collegamento parziale con libsqlite3.a 3.46.1 risolve i riferimenti sqlite3_. Restano riferimenti al runtime come fcntl, pread, pwrite, ftruncate, dlopen e pthread. Nessuna dimostrazione di collegamento finale o locking sul filesystem della console.
 - Il test verifica i dati inviabili a EVO. Non esegue il decoder, non usa servizi remoti e non prova l’interfaccia o l’integrazione end-to-end.
+
+### Trasferimento e spazio in Fase 3
+
+In `build.hvjRVrEa` entrambe le suite native sono passate. transfer_test ha interrogato il tmpfs Linux e verificato percorso mancante, sola lettura simulata, spazio sconosciuto o insufficiente, prenotazioni e overflow. Ha scritto quattro byte di prova, chiuso e riaperto il parziale, controllato la ripresa, aggiunto quattro byte, confrontato tutti gli otto byte e rinominato il risultato nel tmpfs effimero. Nessuna richiesta HTTP reale.
+
+Le fixture di risposta includono 200, 206, 401, 403, 416 e 503, identità diversa, unità errata, ETag debole o cambiato, offset, totale e lunghezza incoerenti. Provati percentuale, stima, velocità e dati ignoti. Ripetuti anche test di selezione e riapertura SQLite. Questo non simula un riavvio dell’app con coda persistente. Le prove hardware restano da autorizzare.

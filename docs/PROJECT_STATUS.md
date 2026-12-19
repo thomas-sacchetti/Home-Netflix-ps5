@@ -7,7 +7,7 @@ Ultimo aggiornamento: 2026-12-19
 - Fase 0, audit iniziale e documentazione: COMPLETATA.
 - Fase 1 completata per la scelta della baseline. EVO è la base tecnologica del porting. Idoneità delle singole integrazioni e compatibilità hardware restano da verificare.
 - Fase 2, build di riferimento EVO: COMPLETATA — BUILD VERIFIED per il commit e94b9306f3a18f4aef6369e80f11644ea7f53992; suite host 300/300 superata.
-- Fase 3 IN PROGRESS. Modello, selezione delle modalità e posizione SQLite HOST TESTED su fixture. Adattatore locale costruito contro gli header EVO, archivio nativo BUILD VERIFIED. Nessun eseguibile Home Netflix completo.
+- Fase 3 IN PROGRESS. Modello, selezione delle modalità e posizione SQLite HOST TESTED su fixture. Adattatore locale costruito contro gli header EVO, archivio nativo BUILD VERIFIED. Nessun eseguibile Home Netflix completo. Verificate anche le regole di spazio, stima e ripresa su dati sintetici.
 - D-011 e D-012 approvate dopo il master. Streaming diretto, download offline, storage interno/USB e due formati ufficiali exFAT e FPKG sono requisiti cumulativi. Vedere REQUIREMENTS.md, COMPATIBILITY.md e TESTING.md. Nessuna funzionalità acquisita per effetto della sola approvazione.
 - Verifica hardware PS5/FW 13.60: HARDWARE TEST PENDING.
 
@@ -16,7 +16,7 @@ Ultimo aggiornamento: 2026-12-19
 - Branch attiva: codex/ps5-phase0-audit, confermata dall'utente e da git branch --show-current.
 - Remote: origin → https://github.com/thomas-sacchetti/Home-Netflix-ps5.git.
 - Il riferimento origin/master era `91bcb49f58eb4ef32e83cd236c52a3a14051b3a0` durante l’audit. Alla ripresa, `git ls-remote --heads origin refs/heads/codex/ps5-phase0-audit refs/heads/master` ha restituito solo master a `dda7eb6bfe8599f079fb821c5bbeb40f13d1c5ea`. Il branch locale parte dal primo commit. Nessun merge.
-- Checkpoint Fasi 0–2 `d9a4d0599b1eed1d001f99f77130a2713ac8952d`. Archivio `.local/` su D escluso da Git. Ultimo checkpoint disponibile con `git log -2 --oneline`.
+- Checkpoint Fasi 0–2 `d9a4d0599b1eed1d001f99f77130a2713ac8952d`. Archivio `.local/` su D escluso da Git. Primo nucleo nativo `2d04cd6`. Usare `git log -3 --oneline` per includere l’ultimo checkpoint.
 - Il branch è stato creato dall’utente. Il sandbox può richiedere autorizzazione per operazioni su .git nonostante i permessi ereditati. Valutare ogni sessione.
 - Configurazione effettiva letta in config.toml: network_access=true, sandbox_mode=workspace-write e approval_policy=on-request. GitHub ha risposto ai probe remoti quando è stata approvata la richiesta di rete; il probe nel sandbox standard aveva dato errore DNS/thread.
 - L'utente ha riferito di aver aperto VS Code direttamente nella cartella del progetto; non è stato necessario modificare impostazioni di editor.
@@ -63,7 +63,7 @@ EVO è la baseline primaria host. BFplayer contribuisce un riferimento verificab
 
 1. Archivio locale Fasi 0–2 in `.local/baseline-e94b9306/`, 190 file ricontrollati. Immagine EVO autonoma in `.local/exfat-e94b9306/`, 179 file e 12 directory coincidenti con lo staging. Dettagli e hash in BUILD.md. Docker 29.10.2 riavviato, VHD Ubuntu su C e Docker su D. Prima delle copie circa 501 GiB disponibili su D.
 2. Valutazione iniziale conclusa in EVO_AUDIT.md. D-013 definisce il limite di riuso. Inventario FFmpeg in DEPENDENCIES.md. Il registro contiene 82 ID univoci e tutti i 26 requisiti aggiunti hanno riferimenti nella matrice e nei test.
-3. Riprendere da `bash native/verify.sh "$HOME/hnps5-phase2-EVO-baseline-local"` in WSL. Primo esito in `.local/native/build.73gI5PuM/`. Prossimo passo di Fase 3, verificare spazio, capacità e ripartenza di un trasferimento su fixture. Restano da collegare runtime e UI.
+3. Riprendere in WSL con `bash native/verify.sh "$HOME/hnps5-phase2-EVO-baseline-local"`. Ultimi artefatti e log in `.local/native/build.hvjRVrEa/` su D, hash in BUILD.md. Verificati test di trasferimento sintetico e collegamenti parziali SQLite e statfs. Prossimo lavoro locale di Fase 3, persistenza della coda per contenuto e volume e verifica del collegamento nel runtime EVO. Mancano supporto e autorizzazione della fonte per le prove reali, verifica finale delle licenze e permessi effettivi della console.
 4. Hardware 13.60, DualSense, rete, codec, storage persistente, prestazioni e formato installabile richiedono prove specifiche; nessuna verifica hardware è attualmente in corso.
 
 ## Registro storico della pausa del 19 dicembre 2026

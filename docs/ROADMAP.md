@@ -37,7 +37,7 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Fase 3 — Integrazione Home-Netflix-PS5
 
-**IN PROGRESS.** Primo nucleo C++17, adattatore del player e posizione SQLite compilati. Regole di scelta e DB testati su host. Verificare ora dipendenze di download, persistenza e spazio, poi integrazione nel ciclo nativo. Verifica hardware anticipata preparata in TESTING.md.
+**IN PROGRESS.** Nucleo C++17, adattatore del player e posizione SQLite compilati. Regole di scelta, DB, stime e ripresa condizionale testati su host. Sonda di spazio verificata con link parziale. Mancano persistenza dei lavori, collegamento col ciclo nativo e conferma delle dipendenze in esecuzione. Verifica hardware anticipata preparata in TESTING.md.
 
 ## Fase 4 — Design system e navigazione
 
@@ -61,7 +61,7 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Fase 9 — Gestione dei media
 
-**NOT STARTED.** Importazione e trasferimenti autorizzati, spazio, progressi, cancellazione/ripresa solo se supportate, sicurezza filesystem e recovery. Applicare DL-001…006 e STO-001…003 per film, episodi e stagioni, con ripartenza e verifica di integrità.
+**IN PROGRESS solo per le prove anticipate di Fase 3.** Importazione e trasferimenti autorizzati, spazio, progressi, cancellazione/ripresa solo se supportate, sicurezza filesystem e recovery. Applicare DL-001…006 e STO-001…003 per film, episodi e stagioni, con ripartenza e verifica di integrità.
 
 ## Fase 10 — Ottimizzazione e QA
 
@@ -77,4 +77,4 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Prossimo passo esatto
 
-Proseguire con le prove di trasferimento e storage di Fase 3 senza attendere il packaging definitivo. L’autorizzazione copre attività locali reversibili, build, test e commit. Push e prove sulla console richiedono ciascuno autorizzazione esplicita.
+Proseguire con la persistenza della coda per ID e volume e il collegamento al ciclo EVO in Fase 3 senza attendere il packaging definitivo. L’autorizzazione copre attività locali reversibili, build, test e commit. Push e prove sulla console richiedono ciascuno autorizzazione esplicita.

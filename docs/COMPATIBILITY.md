@@ -56,3 +56,9 @@ La [tabella dei formati di ShadowMount Plus](https://github.com/drakmor/ShadowMo
 Non dedurre il supporto di un pacchetto FPKG dall’estensione `.ffpkg`, dalla presenza di una `.pkg` o da un avvio di terzi. Registrare esatta versione di ShadowMount Plus e condizioni della prova quando disponibili. L’accesso condiviso ai dati e la persistenza dopo aggiornamento restano UNVERIFIED per entrambi i target.
 
 La prova exFAT separata usa lo stesso staging verificato della baseline, senza modifiche a EVO. Il profilo compilato e i muxer esclusi sono registrati in DEPENDENCIES.md. Nessun risultato è trasferito automaticamente al futuro eseguibile Home Netflix.
+
+### Spazio, ripresa e streaming
+
+- SOURCE VERIFIED. BFplayer `ad3bdc9`, src/core/diagnostics.cpp 224–237 usa statvfs. Nel nostro SDK la dichiarazione di statvfs è presente ma il simbolo non è stato trovato nella libc.a controllata. L’alternativa statfs è dichiarata in target/include/sys/mount.h 70–78, 246 e 947 e definita in target/lib/libc.a. Il controllo diretto con llvm-nm del file intermedio libc-b.raw.elf della baseline non è stato conclusivo per errore sulla tabella delle sezioni. La lista pie-imports.txt non documenta statfs. Non dedurre disponibilità o impossibilità nell’app.
+- BUILD VERIFIED per la sonda con collegamento parziale statfs. HOST TESTED per il percorso Linux statvfs e la simulazione di recupero con risposte a intervalli. Nessuna prova su un’unità PS5, di scrittura prolungata, di download autenticato o di passaggio da una modalità di visione all’altra.
+- Il registro della suite EVO test-suite.log 2878–2880 documenta casi HLS per composizione URL, varianti e bitrate. I casi non decodificano uno stream Home Netflix. La convalida anticipata del player si ferma al contratto e agli indicatori compilati finché manca una sorgente di prova utilizzabile in modo autorizzato nel runtime del player.
