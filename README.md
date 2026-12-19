@@ -1,102 +1,192 @@
-# Home-Netflix
+# Home-Netflix-PS5
 
-> **Porting Home-Netflix-PS5 in sviluppo.** [Stato](docs/PROJECT_STATUS.md) · [Requisiti](docs/REQUIREMENTS.md) · [Build](docs/BUILD.md) · [Compatibilità](docs/COMPATIBILITY.md).
-> Il progetto nativo usa EVO come base tecnologica e mantiene la fonte originale per streaming diretto e download offline autorizzati. Immagine exFAT e pacchetto FPKG sono obiettivi distinti. La verifica su firmware 13.60 è in sospeso. Le istruzioni Docker seguenti descrivono l’applicazione web originale.
+![Status](https://img.shields.io/badge/status-in%20development-orange)
+![Platform](https://img.shields.io/badge/platform-PS5-003791)
+![Language](https://img.shields.io/badge/default%20language-Italian-green)
+![Firmware](https://img.shields.io/badge/firmware%2013.60-target%20not%20verified-lightgrey)
 
-A small self-hosted app that lets you search a streaming catalog, pull a film down to local disk, watch it from your own "shelf" once it's downloaded, and export finished files out to an external drive or folder. Runs as a single Docker container with a FastAPI backend and a plain HTML/JS frontend — no build step, no external database. Finished films can also be handed off to a phone over the LAN by scanning a QR code, and there is a second, TV-shaped frontend plus a small launcher app for LG webOS televisions.
+**A native, controller-first homebrew media experience for PlayStation 5.**
 
-For an explanation of how it works internally (backend structure, download pipeline, domain rotation handling, filesystem browsing, etc.), see [INDEPTH.md](INDEPTH.md).
+Home-Netflix-PS5 is an independent community project derived from [Home-Netflix](https://github.com/EneaMaroncelli27/Home-Netflix). Its goal is to bring the original project's media experience to PS5 through a standalone application, with a cinematic interface, direct streaming and offline playback.
 
-## Requirements
+> **Development preview:** No installable Home-Netflix-PS5 release is currently verified. Screens, features, compatibility and distribution formats described below are development goals unless explicitly marked otherwise.
 
-- Docker and Docker Compose
-- A Telegram account (used only to read the current catalog domain — see below)
+## Project vision
 
-## Setup
+Browse movies and TV shows, choose whether to stream or download supported content, and manage your personal media library directly from your console. The application is intended to operate without a mandatory PC, NAS or companion backend server.
 
-1. Clone the repo and `cd` into it.
-2. Copy the environment template:
-   ```bash
-   cp .env.example .env
-   ```
-3. Get a Telegram `api_id` and `api_hash` from https://my.telegram.org (API development tools) and put them in `.env`.
-4. Generate a session string once, locally (not inside Docker, since it needs an interactive login):
-   ```bash
-   pip install telethon
-   python -m backend.scripts.tg_session
-   ```
-   Enter your `api_id` and `api_hash` when prompted, then paste the printed `TG_SESSION` value into `.env`.
-5. Set `TG_CHANNEL` in `.env` to the Telegram channel (e.g. `@somechannel`) that posts the current catalog domain.
-6. Start the app:
-   ```bash
-   docker compose up --build
-   ```
-7. Open http://localhost:8000.
+The project aims to preserve the original Home-Netflix content-provider integration where authorized and technically supported, while adapting its architecture to the PS5 environment.
 
-## Using the app
+## Planned features
 
-**Find a film** — the home page (`/`). Type a title and press Find. Results come from the live catalog; press "Download" on a result to start pulling it to disk in the background.
+| Feature | Status |
+| --- | --- |
+| Native cinematic dark interface with red accents | Planned |
+| DualSense navigation and on-screen focus | Planned |
+| Home, Movies, TV Shows and Search | Planned |
+| Movie details, seasons and episode browsing | Planned |
+| Direct streaming from supported sources | Planned |
+| Movie, episode and season downloads | Planned |
+| Download queue, progress and cancellation | Planned |
+| Pause and resume downloads where supported | Planned |
+| Offline playback of authorized local media | Planned |
+| Local media library and storage management | Planned |
+| Favorites and Continue Watching | Planned |
+| Persistent playback progress | Planned |
+| Audio, subtitles and quality selection where supported | Planned |
+| Internal and compatible USB storage | Feasibility pending |
+| Italian interface by default | Planned |
+| exFAT-based application distribution | Feasibility pending |
+| FPKG distribution | Feasibility pending |
 
-**Series** — a search result that is a series shows a season count and an "Episodes" button instead of "Download". Open it and you get the season list: pick a season, then pull a single episode with the button on its card, or take the whole season at once with "Download season". Episodes land on the shelf as ordinary entries, named for the episode, and play and export exactly like a film. There is no series grouping on the shelf yet — a downloaded season shows up as one entry per episode.
+## Streaming or downloading — your choice
 
-**My shelf** — `/offline.html`. Shows every film that's downloading or finished. In-progress downloads show a live progress bar. Click a finished film's cover to play it in the built-in video player.
+The intended experience offers two ways to enjoy supported content:
 
-**Export** — `/offline.html` → Export. Pick a finished film, then choose a destination folder using the built-in folder browser (limited to your home directory, `~/Videos`, and any mounted external drive), and press Export. This moves the file out of the app and removes it from the shelf.
+- **Stream:** start playback without waiting for a complete permanent download, subject to source capabilities and network conditions.
+- **Download:** save authorized content locally for later offline viewing, where the source permits it.
 
-**Send to phone** — the QR button on a finished film's card opens `/qr-phone.html`. The host mints a one-shot code holding a LAN link to that film; point a phone camera at it and the file downloads straight to the phone. The page shows the transfer live, byte count and all, because the host counts what it pushes out. Transfers are resumable — if the phone loses WiFi partway, re-opening the link picks up where it stopped rather than starting over. Each code is good for one transfer; press "New code" to mint another. The phone has to be on the same network as the host, since the link points at the host's LAN address.
+When a valid local copy exists, the application should prefer local playback. A dedicated Downloads screen is planned to manage transfers, storage usage and downloaded media.
 
-**Remove from shelf** — the trash button on a finished film's card deletes the video file, its cover art and its database row, after a confirm. Only finished films can be removed; the backend refuses anything still downloading.
+Application files and personal media data should be kept separate where the platform permits, so updates can preserve the user's library, favorites and viewing progress.
 
-If the app can't reach the internet, it automatically falls back to an offline-friendly landing page.
+## Technical direction
 
-## Watching on a webOS TV
+The original Home-Netflix implementation uses a Python backend and web-based interface. This project explores a selective native port rather than assuming that the original desktop stack can run unchanged on PS5.
 
-The desktop pages are written for evergreen Chrome and will not run on a television, so the TV gets its own build of the same app at `/webos.html` — same backend, same endpoints, written in ES5 and driven entirely by the remote's D-pad instead of a mouse. It carries the search view, series and episodes, the shelf, the video player, remove-from-shelf and send-to-phone, all reachable with arrows, OK and Back. Point any webOS browser at `http://<host>:8000/webos.html` and it works as-is; the launcher below only exists so the television has an icon to press.
+[EVO Player PS5](https://github.com/sainsaji/EVO-PLAYER-PS5) is the leading candidate for the native application foundation. Its unmodified upstream baseline has been built successfully in the development environment. Final adoption and integration remain subject to technical and licensing review.
 
-Series work the same way as on the desktop: OK on a series opens a full-screen season view with the seasons across the top and a reel of episodes underneath. Left and right walk the reel and it scrolls to follow, up and down move between the seasons and the episodes, OK pulls the episode down, and "Download season" takes the lot. Back closes the reel and returns to the search results.
+The planned architecture separates the interface, media player, content provider, download manager, storage and persistent metadata. Other community projects may be used as technical references or incorporated selectively where licensing and compatibility permit.
 
-Playing a film shows a progress bar along the bottom with the elapsed and total time. ◀ and ▶ scrub along it: tap for ten seconds at a time, or hold and the jump grows — ten seconds, then thirty, then a minute, then five — so you can cross a whole film in a couple of seconds and still nudge back four seconds for a line you missed. While you're moving, the bar shows where you'd land and how far the jump is ("Scrubbing +46:39"); the film keeps playing and only actually jumps a moment after you stop, or straight away if you press OK. OK otherwise plays and pauses, and Back closes the player. The bar fades out a few seconds after the last press so it isn't sitting on the picture, and any press brings it back; it stays put whenever the film is paused.
+## Development progress
 
-`webOS-webapp/` is that launcher: a tiny web app you install on the TV once. It holds no application logic at all — on launch it hunts for the server on the LAN (last host that worked, then its build-time defaults, then a sweep of `192.168.1.*` and `192.168.0.*`) and redirects to `/webos.html` on whichever machine answers. This is because the host's address comes from DHCP and cannot be baked in at build time. If nothing answers, it shows a recovery screen where the address can be typed in with the remote, and remembers it for next time.
+| Milestone | Status |
+| --- | --- |
+| Original repository and architecture audit | Completed |
+| Community project evaluation | Completed initial review |
+| WSL2 / Docker development environment | Verified |
+| Unmodified EVO baseline compilation | Completed |
+| EVO baseline host tests | 300/300 passed |
+| EVO baseline FFPFSC artifact generation | Completed |
+| Home-Netflix-PS5 native integration | Pending verification |
+| PS5 hardware validation | Pending |
+| Firmware 13.60 compatibility | Unverified |
+| Home-Netflix-PS5 release packaging | Pending |
 
-To install it: copy `webOS-webapp/appinfo.json.example` to `webOS-webapp/appinfo.json` and fill in your own `id` and `title` (this file is gitignored, so each install keeps its own). Set `SEED_HOSTS` near the top of the script in `webOS-webapp/index.html` to your server's LAN address — this only saves the app a network sweep, it is not required.
+The successful baseline build and host tests apply to upstream EVO, not to a finished Home-Netflix-PS5 application. No console compatibility or playback performance is claimed from those results.
 
-Then install it with **webOS Dev Manager** (the desktop GUI — https://github.com/webosbrew/dev-manager-desktop), which is the easier route than the `ares-*` command line:
+## Roadmap
 
-1. Install Developer Mode on the TV (LG Content Store → Developer Mode app) and switch it on, or use webosbrew's rooted setup if the TV is already rooted.
-2. Open Dev Manager, add the TV by its LAN IP, and pair it with the passphrase the Developer Mode app shows on screen.
-3. Go to the **Apps** tab → **Install from local file**, and pick the `.ipk`.
-4. The app then sits on the TV's home row like any other; launch it with the remote.
+- [x] **Phase 0 — Project audit:** original architecture, requirements and dependencies.
+- [x] **Phase 1 — Community research:** evaluate native player foundations and select EVO for baseline testing.
+- [x] **Phase 2 — Build baseline:** reproducible toolchain, upstream compilation and host tests.
+- [ ] **Phase 3 — Native integration:** validate the foundation, establish project identity and build the first customized application.
+- [ ] **Phase 4 — Early feasibility checks:** investigate provider portability, streaming, downloads, storage, distribution formats and hardware validation requirements.
+- [ ] **Phase 5 — Interface and navigation:** cinematic UI, DualSense controls, home screen, search, movie and series details.
+- [ ] **Phase 6 — Library and persistence:** local media indexing, metadata, favorites and playback progress.
+- [ ] **Phase 7 — Playback and provider integration:** authorized catalog access, episode browsing, direct streaming and media controls.
+- [ ] **Phase 8 — Offline experience:** download management, local playback, storage selection and recovery of incomplete transfers where supported.
+- [ ] **Phase 9 — Quality assurance:** regression tests, performance, stability and PS5 hardware compatibility.
+- [ ] **Phase 10 — Alpha and distribution:** first verified release, targeting exFAT-based distribution first if feasible, followed by FPKG support.
+- [ ] **Phase 11 — Beta and maintenance:** usability improvements, compatibility fixes and verified release updates.
 
-Dev Manager can also package a folder into an `.ipk` for you, so no local SDK install is needed. Two prebuilt `.ipk` files are checked in under `webOS-webapp/` for reference; build your own rather than installing those, since they carry someone else's app id and seed host.
+This roadmap is iterative. Feasibility and hardware testing may change the implementation order. No release date is promised.
 
-## Data and storage
+## Release formats
 
-- `Movies/` — downloaded video files
-- `Covers/` — downloaded cover art
-- `data/database.db` — SQLite database tracking each film's title, status, and download progress
+The project targets multiple distribution formats from a shared source code base:
 
-These directories are mounted as Docker volumes, so downloads and the database persist across container restarts.
+| Format | Intended role |
+| --- | --- |
+| exFAT-based application image | Candidate for the first public release |
+| FPKG | Additional public release format |
+| FFPFSC | Development and packaging validation |
+| ELF | Development and diagnostics |
 
-## Configuration reference
+The exact exFAT image format, interoperability with tools such as ShadowMount Plus, FPKG generation and firmware compatibility remain to be verified. An upstream FFPFSC artifact does not establish FPKG or exFAT compatibility.
 
-All configuration lives in `.env` (see `.env.example`):
+## Compatibility
 
-| Variable | Purpose |
-|---|---|
-| `TG_API_ID` | Telegram API ID from my.telegram.org |
-| `TG_API_HASH` | Telegram API hash from my.telegram.org |
-| `TG_SESSION` | Session string produced by `backend/scripts/tg_session.py` |
-| `TG_CHANNEL` | Telegram channel that announces the current catalog domain |
+- **Target platform:** PlayStation 5 homebrew environments.
+- **Initial firmware target:** 13.60 (not yet verified on hardware).
+- **Input:** DualSense controller.
+- **Development environment:** Windows, WSL2, Ubuntu and Docker.
 
-`docker-compose.yml` also mounts `~/Videos` and `/media` into the container, so folders there are selectable as export destinations from inside Docker.
+A verified compatibility matrix and installation documentation will be published when supported by actual testing.
 
-## Running without Docker
+## Downloads
 
-```bash
-pip install -r requirements.txt
-playwright install --with-deps chromium
-uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
-```
+No verified public release is available yet. Follow the repository's [Releases](../../releases) section for future builds.
 
-`ffmpeg` must be installed on the host (the Docker image installs it automatically; see `Dockerfile`).
+## Credits and open-source licensing
+
+This project builds on the work of the open-source community:
+
+- [Home-Netflix — EneaMaroncelli27](https://github.com/EneaMaroncelli27/Home-Netflix): original project and inspiration.
+- [EVO Player PS5 — sainsaji](https://github.com/sainsaji/EVO-PLAYER-PS5): candidate native media foundation.
+- [VLC PS5 — ZiZc3](https://github.com/ZiZc3/VLC): media-player research reference.
+- [BFplayer — ItsBlurf](https://github.com/ItsBlurf/BFplayer): media-library research reference.
+- [ps5-homebrew-ui](https://github.com/blackbearreloaded/ps5-homebrew-ui): native UI research.
+- [PS5 Payload SDK](https://github.com/ps5-payload-dev/sdk): development toolchain.
+- [FFmpeg](https://ffmpeg.org/): multimedia framework used by the evaluated baseline.
+
+All original copyright notices and applicable third-party license obligations must be preserved. Consult the repository's license and third-party notices for applicable terms. Listing a project here does not imply that its code has already been integrated or that its authors endorse this project.
+
+## Contributing
+
+Technical feedback, reproducible bug reports, compatibility observations and suggestions are welcome through [GitHub Issues](../../issues). Please distinguish tested behavior from assumptions and avoid including credentials, private URLs or copyrighted media in reports.
+
+## ⚖️ Third-Party Content & Legal Disclaimer
+
+Home-Netflix-PS5 is an independent, open-source multimedia
+application developed for compatible PlayStation 5 homebrew
+environments.
+
+### Content Hosting
+
+- This project does not host, upload, mirror, redistribute
+  or bundle movies, television series or other third-party
+  audiovisual content.
+- This repository distributes application source code,
+  documentation and software releases only.
+- Media streaming and downloads are designed to occur
+  directly between external content providers and the
+  user's device, without project-operated media servers.
+- Downloaded media is intended to be stored locally on
+  the user's device.
+
+### Authorized Use
+
+Home-Netflix-PS5 is intended exclusively for content that
+users are legally authorized to access, reproduce and store.
+
+Public availability of content does not imply authorization
+to stream, download or redistribute it.
+
+External content providers operate independently of this
+project. Their availability, licensing and terms of service
+may change over time.
+
+This application does not grant content licences,
+subscriptions or authorization to bypass access restrictions
+or digital rights management (DRM).
+
+Users are responsible for ensuring that their use of the
+application complies with applicable laws and third-party
+terms of service.
+
+### Copyright & Trademarks
+
+All third-party trademarks, logos and copyrighted materials
+belong to their respective owners.
+
+Home-Netflix-PS5 is an independent community project and
+is not affiliated with, sponsored by or endorsed by Netflix,
+Sony Interactive Entertainment or any third-party content
+provider.
+
+Rights holders may report copyright-related concerns
+through the repository's GitHub Issues section.
+
+
+**Home-Netflix-PS5 — Your media. Your choice. Your console.**
