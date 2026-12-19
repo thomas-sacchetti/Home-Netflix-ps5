@@ -226,3 +226,9 @@ MkPFS 1.0.0, commit `6cb8313dfe0c988ac52617794553f343243d3a56`, ambiente della b
 - `.local/native/exfat.RsfsoO77/Home-Netflix-PS5.exfat`, 39 583 744 byte, cluster 65 536, SHA-256 `65a6116730c17f498b45b4f45af50c5ea1aa8d02e6db712c7fea3245039f290d` ricontrollato con Get-FileHash.
 - manifest.json, SHA-256 `a65e94a8cac222d449a345f0e9ec1c97123d5652b55053a12a888499252dc2b0`. Identità Home-Netflix-PS5, profilo development-data-only, ELF, hash dei sette file e dieci dipendenze NEEDED. SHA256SUMS, package.log ed elf-info.txt restano accanto all’immagine.
 - Otto file estratti, 38 667 584 byte, due directory. ELF con font incorporato, media/check.mp4, manifest e cinque avvisi in licenses. Nessun database, log, segreto o modulo di sistema incluso. Il gruppo di avvisi di sviluppo non chiude gli obblighi di distribuzione.
+
+## D-023 — Prova incrementale TLS e decodifica progressiva
+
+Dalla radice WSL, dopo D-021, eseguire `bash native/verify-stream.sh "$HOME/hnps5-phase2-EVO-baseline-local" .local/native/build.FBGImXdv`. Nessun nuovo link dell’ELF. Stesso container, rete disabilitata, OpenSSL 3.0.13 Linux, FFmpeg host e moduli video EVO. Certificato e chiave effimeri in tmpfs. Il remux faststart è eseguito solo dal generatore host, senza ricodifica.
+
+Output `.local/native/stream.MCLjPV9z/`, test.log e stream_test, SHA-256 dell’eseguibile `f52885e3a720feffa9a3af84b4645a95681094177c73e36cf84a3c4bfabd2190`. Input temporaneo stream.mp4 SHA-256 `4d441759fc089dc815d2837b38afab4b43bb6f7a16d978046342f5a88771d62d`.

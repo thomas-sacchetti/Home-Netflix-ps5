@@ -57,3 +57,7 @@ MED-001, MED-004, DB-002 e MODE-003 restano parziali. HOST TESTED per il ciclo c
 ### D-022 — exFAT sperimentale
 
 DIST-002, DIST-004, DIST-005 IN PROGRESS. Generazione ripetuta e rilettura identica degli otto file della build di sviluppo. DIST-001 resta bloccato. Nessuna prova di avvio o installazione. DIST-003 rimane indipendente.
+
+### D-023 — Fattibilità streaming
+
+SEC-001, STR-001 e STR-002 IN PROGRESS per la sola sonda host. TLS autenticato e frame progressivo verificati su input sintetico. Integrazione, diritti, endpoint e sessioni della fonte restano da accertare.

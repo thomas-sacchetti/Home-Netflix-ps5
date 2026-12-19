@@ -37,7 +37,7 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Fase 3 — Integrazione Home-Netflix-PS5
 
-**IN PROGRESS.** Nucleo C++17, adattatore del player, sonda di spazio e SQLite collegati in un ELF diagnostico. Regole di scelta, DB, stime, risposte simulate, coda, lunghezza e SHA-256 dei parziali riaperti testati su host. D-019 collega il nucleo al ciclo applicativo in un primo ELF personalizzato con viste native. D-020 collega la sessione e compila il controller separato. D-021 integra il percorso software locale EVO nel profilo e verifica il ciclo su host. Restano i riferimenti per variante e la conferma delle dipendenze in esecuzione. Verifica hardware anticipata preparata in TESTING.md.
+**BUILD VERIFIED per l’integrazione nativa.** Struttura, modello, interfacce e profilo EVO integrati preservando il progetto originale. Nucleo C++17, adattatore del player, sonda di spazio e SQLite collegati in un ELF diagnostico. Regole di scelta, DB, stime, risposte simulate, coda, lunghezza e SHA-256 dei parziali riaperti testati su host. D-019 collega il nucleo al ciclo applicativo in un primo ELF personalizzato con viste native. D-020 collega la sessione e compila il controller separato. D-021 integra il percorso software locale EVO nel profilo e verifica il ciclo su host. Restano i riferimenti per variante e la conferma delle dipendenze in esecuzione. Verifica hardware anticipata preparata in TESTING.md.
 
 ## Fase 4 — Design system e navigazione
 
@@ -57,7 +57,7 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Fase 8 — Catalogo e networking
 
-**NOT STARTED / BLOCCO DI AUTORIZZAZIONE DA RISOLVERE.** Documentare sorgente/configurazione originale. Realizzare un provider isolato solo dopo aver verificato autorizzazione e percorsi API supportati. Gestire timeout, errori e perdita rete; non sostituire la fonte. Verificare separatamente diritti di streaming, download e fruizione offline, sessioni e TLS.
+**IN PROGRESS per la fattibilità, accesso alla fonte bloccato.** D-023 prova TLS in memoria e decodifica progressiva su host. Documentare sorgente/configurazione originale. Realizzare un provider isolato solo dopo aver verificato autorizzazione e percorsi API supportati. Gestire timeout, errori e perdita rete; non sostituire la fonte. Verificare separatamente diritti di streaming, download e fruizione offline, sessioni e TLS.
 
 ## Fase 9 — Gestione dei media
 

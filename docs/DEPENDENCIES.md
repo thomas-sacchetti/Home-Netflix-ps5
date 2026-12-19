@@ -115,3 +115,7 @@ Stessa revisione EVO. Blob `core/include/evo/services/PlaybackController.hpp` 41
 Stessi pin di D-019/020. Compilati direttamente da projects/evoplayer i file media/src/evo_vdec_ffmpeg.c, evo_vdec_native.c (ramo senza modulo applicativo), evo_dovi.c, evo_audio_resample.c e pp/src/pp_audio_clock.c. Si richiede esplicitamente il backend FFmpeg. La presenza dei sorgenti non attesta accelerazione o supporto Dolby Vision. Per il target si riusano librerie del volume SDK, compresi dav1d, OpenSSL, libxml2, iconv, zlib, bzip2, lzma e zstd. Il primo link ha richiesto libxml2 per DASH anche con input locale.
 
 Per i test Linux, native/host-media.sh prepara una cache separata da ffmpeg-7.1.1.tar.xz già presente nel volume evoplayer_ffmpeg_build, SHA-256 `733984395e0dbbe5c046abda2dc49a5544e7e0e1e2366bba849222ae9e3a03b1`. Build ridotta senza rete. L’abilitazione del decoder HEVC ha risolto il riferimento interno al supporto film grain. Il generatore lavfi e gli encoder MPEG-4/AAC restano sul computer di sviluppo. Nessuna dipendenza da FFmpeg installato sull’host o da servizi sulla LAN.
+
+## D-023 — Solo Linux
+
+OpenSSL CLI e libssl.so.3/libcrypto.so.3 della stessa immagine di sviluppo, versione CLI 3.0.13. Nessun nuovo runtime target. Gli header OpenSSL sono quelli del volume SDK come nella prova SHA-256. Nessun certificato trasferito dalla baseline.

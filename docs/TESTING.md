@@ -134,3 +134,9 @@ Stato HARDWARE TEST PENDING per tutti i punti. Su host superati i confronti D-02
 | 8. Stabilità | Dieci cicli consecutivi e chiusura durante apertura, riproduzione e pausa. Nessun blocco, audio residuo o crescita continua di memoria/handle | Tempi, picco e andamento memoria, risultato per ogni caso |
 
 Fermare la prova al primo rischio per dati, richiesta di privilegi o blocco ripetibile. Separare risultati per firmware. Allegare solo diagnostica priva di dati sensibili. Nessuna estensione automatica dell’esito al catalogo, a contenuti lunghi o ad altri formati.
+
+## D-023 — Primo frame prima del trasferimento integrale
+
+HOST TESTED. TLS in memoria con verifica peer e hostname, coppia BIO limitata a 32 KiB per direzione, alimentazione a blocchi di 4096 byte e AVIO non ricercabile da 32 KiB. Primo fotogramma decodificato dopo 16 384 byte di media inviati su 600 771 (2,73%, escluso overhead TLS). Il percorso nominale ha decodificato 144 frame. Seconda esecuzione con timeout iniettato al primo frame, verificati errore AVIO, trasferimento incompleto e mancato completamento della sequenza. Il messaggio “Packet corrupt” è atteso in questa prova. Handshake respinto con hostname diverso e certificato non attendibile. I buffer indicati non includono la memoria dei codec e del demuxer.
+
+UNVERIFIED per rete fisica, HTTP, catene di fiducia e orologio della console, sessioni reali, adattamento di qualità, ripresa dopo interruzione, audio in streaming e presentazione del frame in app. Nessuna prova sulla fonte originale.

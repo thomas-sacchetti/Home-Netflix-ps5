@@ -87,3 +87,7 @@ Una prova sintetica richiamabile con Quadrato usa un file ben definito e un data
 ## D-022 — Separare il contenitore di prova dall’abilitazione all’avvio
 
 Conservare il profilo ELF di D-021 e produrre, separatamente, una exFAT di dati verificabile senza console. La prova non include loader, identità EVO, file di sistema o metadati di installazione inventati. Non usare il nome di un altro prodotto, rinominare l’ELF come eboot.bin o dedurre l’avvio dal successo di MkPFS. Prima di dichiararla candidata hardware serve un contratto di avvio documentato per il software autorizzato, con percorsi e import disponibili. Restano entrambi gli obiettivi ufficiali exFAT e FPKG.
+
+## D-023 — Verificare il trasporto senza aprire la rete dell’app
+
+Prova separata e ripetibile su host. Usare TLS autenticato su BIO in memoria con un MP4 sintetico e un ingresso AVIO non ricercabile. Non esporre uno schema URL o un’opzione per disattivare la verifica. Non riutilizzare i certificati di test nell’app. Il risultato misura la fattibilità del primo frame con indice MP4 iniziale. La scelta del protocollo per la fonte rimane subordinata a modalità di accesso documentate e autorizzate.

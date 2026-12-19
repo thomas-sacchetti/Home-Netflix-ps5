@@ -33,3 +33,7 @@ La prova locale risolve il primo collegamento audio/video, il riconoscimento del
 ## D-022 — Qualifica del pacchetto
 
 Mancano il contratto di avvio consentito, metadati applicativi validati e prova di risoluzione delle dipendenze e dei percorsi. L’immagine di sviluppo non costituisce un pacchetto installabile. Non proporre deployment finché queste condizioni restano aperte. Piano progressivo in TESTING.md.
+
+## D-023 — Limiti del test TLS
+
+L'indice MP4 iniziale è un prerequisito della fixture. Con indice finale, formati segmentati o necessità di range rivalutare separatamente il trasporto. La sonda rileva un timeout iniettato e non esegue recupero automatico o gestione di sessione. La fiducia temporanea è confinata al test.
