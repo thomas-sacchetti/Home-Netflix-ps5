@@ -116,3 +116,21 @@ HOST TESTED su Linux nel container isolato. Superati media_test, transfer_test, 
 Posizioni osservate nel DB riaperto in build.FBGImXdv dopo uscita durante la riproduzione, Cerchio e fine naturale rispettivamente 1292, 1417 e 6000 ms. Solo l’ultima è completata. Verificati ritorno alla Home, due ulteriori aperture nella stessa app, esclusione del secondo worker, arresto immediato ripetuto e rifiuto di URL, percorso diverso, offset negativo, file assente, digest errato, contenitore corrotto, file solo audio e uscita audio indisponibile. Il messaggio “moov atom not found” è atteso per il file corrotto. Revisione di player.png e correzione della visualizzazione del segno ±.
 
 BUILD VERIFIED per lo stesso codice e l’adattatore SDL target. UNVERIFIED per dispositivi reali, sincronismo percepito, decodifica assistita, H.264/HEVC, flussi lunghi o discontinui, arresto forzato e fonti remote.
+
+## D-022 — Prima verifica hardware progressiva
+
+Stato HARDWARE TEST PENDING per tutti i punti. Su host superati i confronti D-022 in BUILD.md. L’immagine dati non è qualificata per l’avvio. Nessuna installazione o prova hardware autorizzata. Prima di procedere servono una modalità di avvio documentata e consentita, risoluzione dei moduli e dei percorsi dell'app, controllo dell’identità e autorizzazione separata dell’utente. Non modificare la console o i privilegi per risolvere un errore.
+
+| Passo | Criterio di superamento | Evidenza da raccogliere |
+| --- | --- | --- |
+| 0. Provenienza | Hash e manifest corrispondenti, runtime e permessi noti | Commit, artefatto, ambiente, modello, firmware esatto, modalità video e audio |
+| 1. Avvio | Home in italiano, nessun errore di import, splash rilasciato, chiusura pulita | Tempo al primo frame e codici di uscita |
+| 2. UI | Canvas 1080p leggibile senza tagli, corretta scala su display Full HD e 4K | Foto senza dati personali e frame time |
+| 3. DualSense | Croce e stick spostano il focus, X apre, Cerchio torna, niente doppia conferma, riconnessione recuperata | Sequenza Home, Continua, Download e ritorno |
+| 4. Storage | Verificare solo directory consentite e isolate. Senza /download0 scrivibile compare modalità temporanea. Nessuna scrittura su USB implicita | Percorso logico, spazio, esito ed eventuali errori |
+| 5. Video e audio | Volume iniziale basso. Quadrato apre il test da /app0/media/check.mp4, immagine in movimento e tono 440 Hz, nessuna doppia superficie | Avvio, latenze, pause, scatti, ritardo e interruzioni. Per misurare drift usare poi segnali sincronizzati dedicati |
+| 6. Trasporto e SQLite | X sospende e riprende, sinistra/destra cercano ±1 s, Cerchio torna. Dopo uscita ordinata e riavvio ripresa dal punto salvato solo con DB persistente | Confrontare tempi, completamento a 6 s, ripartenza da zero e libreria invariata |
+| 7. Errori | Con fixture dedicate mancanti o alterate la UI segnala il problema e consente il ritorno | Nessuna modifica ai dati reali, nessuna credenziale nei log |
+| 8. Stabilità | Dieci cicli consecutivi e chiusura durante apertura, riproduzione e pausa. Nessun blocco, audio residuo o crescita continua di memoria/handle | Tempi, picco e andamento memoria, risultato per ogni caso |
+
+Fermare la prova al primo rischio per dati, richiesta di privilegi o blocco ripetibile. Separare risultati per firmware. Allegare solo diagnostica priva di dati sensibili. Nessuna estensione automatica dell’esito al catalogo, a contenuti lunghi o ad altri formati.

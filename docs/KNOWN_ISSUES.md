@@ -29,3 +29,7 @@
 ## Dopo D-021
 
 La prova locale risolve il primo collegamento audio/video, il riconoscimento del termine e le riaperture previste in D-020. Resta separato il controller monolitico EVO. Da misurare latenza, memoria, durata delle operazioni SQLite e del join, drift, cambio di formato e frame persi. Il profilo limita il video a 1920 × 1080 e non gestisce tutti i casi di timestamp o interleaving. Seek durante pausa rinviato alla ripartenza. Nessun salvataggio periodico garantito. Confermare disponibilità di /app0, /download0, audio SDL, statfs e moduli a runtime.
+
+## D-022 — Qualifica del pacchetto
+
+Mancano il contratto di avvio consentito, metadati applicativi validati e prova di risoluzione delle dipendenze e dei percorsi. L’immagine di sviluppo non costituisce un pacchetto installabile. Non proporre deployment finché queste condizioni restano aperte. Piano progressivo in TESTING.md.

@@ -53,3 +53,7 @@ MED-001, MED-004, DB-002 e MODE-003 IN PROGRESS. Sessione locale collegata al ci
 ### D-021 — Primo player concreto
 
 MED-001, MED-004, DB-002 e MODE-003 restano parziali. HOST TESTED per il ciclo completo di un MP4 sintetico e PCM su dispositivo simulato. BUILD VERIFIED per il backend software EVO e la presentazione SDL dell’app. Nessun contenuto del catalogo viene esposto attraverso la prova. Mancano ancora selezione delle tracce, qualità, sottotitoli, continuità fra modalità e prove su console.
+
+### D-022 — exFAT sperimentale
+
+DIST-002, DIST-004, DIST-005 IN PROGRESS. Generazione ripetuta e rilettura identica degli otto file della build di sviluppo. DIST-001 resta bloccato. Nessuna prova di avvio o installazione. DIST-003 rimane indipendente.

@@ -74,3 +74,7 @@ L’oggetto del controller originale non può essere trattato come componente au
 ## D-021 — Riscontro nell’ELF
 
 BUILD VERIFIED per ff_mov_demuxer, ff_mpeg4_decoder, ff_aac_decoder, SDL_QueueAudio e clock EVO. ff_https_protocol, ff_tls_protocol, ff_hls_demuxer, ff_dash_demuxer, SSL_CTX_set_verify e SSL_set1_host sono presenti. Nessun URL remoto passa al player di prova. Restano da verificare orologio, CA attendibili, hostname, catena, scadenze, timeout e redirect con fixture autorizzate prima di collegare la fonte. Nessuna conferma di mux MP4 per i download segmentati.
+
+## D-022 — Confine di compatibilità
+
+BUILD VERIFIED per il solo contenitore di sviluppo exFAT, completo rispetto allo staging D-022. UNVERIFIED per caricamento, mappatura su /app0, ShadowMount Plus, uscita audio/video, DualSense e firmware 13.60. Nessun FPKG generato. Da risolvere sul runtime i dieci import dell’ELF elencati in manifest.json, compresi libkernel_web e i moduli Sce per libc, input, video, audio, rete, tastiera, IME e servizi utente/sistema. La disponibilità degli stub al link non prova il caricamento.

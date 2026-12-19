@@ -210,3 +210,19 @@ Output locale su D in `.local/native/build.FBGImXdv/`. BUILD VERIFIED, ELF x86-6
 | player.png | — | `4f7d4e8b3ea74e92e667994e4ab54fe773cae2f34ddf80758f9fea89f3cd9777` |
 
 application.sha256 registra ELF, MP4 e licenza Inter. app-info.txt contiene gli import dinamici, app-symbols.txt i simboli definiti, app-imports.txt quelli esterni. network-symbols.txt isola i sei controlli di disponibilità a link. Il fotogramma catturato dipende dal tempo di esecuzione. Gli artefatti rimangono esclusi da Git.
+
+## D-022 — Immagine exFAT di sviluppo
+
+Checkpoint applicativo `a8c4797`. Ripetuto il comando D-021 nella medesima cache. `build.JFhIEJ2u` ha superato la suite e restituito gli stessi SHA-256 per ELF, MP4 e licenza Inter di `build.FBGImXdv`. Riproducibilità circoscritta a questi input e a questo ambiente.
+
+Dalla radice in WSL, con almeno 512 MiB liberi sul volume di destinazione (501 GiB rilevati su D), utilizzare il risultato verificato della build.
+
+```bash
+bash native/package-dev.sh "$HOME/hnps5-phase2-EVO-baseline-local" .local/native/build.FBGImXdv
+```
+
+MkPFS 1.0.0, commit `6cb8313dfe0c988ac52617794553f343243d3a56`, ambiente della baseline. Container in sola lettura senza rete, output dedicato. Il comando verifica application.sha256, crea manifest.json e normalizza le date nello staging temporaneo. Esegue due pack exfat, verify con --source-dir, unpack, diff ricorsivo, controllo firma e dimensione del filesystem e cmp delle due immagini. Nessun montaggio o verifica --require-game-files. La prova riguarda l’integrità dei dati.
+
+- `.local/native/exfat.RsfsoO77/Home-Netflix-PS5.exfat`, 39 583 744 byte, cluster 65 536, SHA-256 `65a6116730c17f498b45b4f45af50c5ea1aa8d02e6db712c7fea3245039f290d` ricontrollato con Get-FileHash.
+- manifest.json, SHA-256 `a65e94a8cac222d449a345f0e9ec1c97123d5652b55053a12a888499252dc2b0`. Identità Home-Netflix-PS5, profilo development-data-only, ELF, hash dei sette file e dieci dipendenze NEEDED. SHA256SUMS, package.log ed elf-info.txt restano accanto all’immagine.
+- Otto file estratti, 38 667 584 byte, due directory. ELF con font incorporato, media/check.mp4, manifest e cinque avvisi in licenses. Nessun database, log, segreto o modulo di sistema incluso. Il gruppo di avvisi di sviluppo non chiude gli obblighi di distribuzione.

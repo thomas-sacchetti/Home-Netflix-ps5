@@ -77,4 +77,4 @@ Stati: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IMPLEMENTED`, `BUILD VERIFIED`,
 
 ## Prossimo passo esatto
 
-Preparare l’immagine exFAT sperimentale di D-021 e il piano hardware. Associare variante e riferimenti di integrità ai lavori. L’autorizzazione copre attività locali reversibili, build, test e commit. Push e prove sulla console richiedono ciascuno autorizzazione esplicita.
+D-022 ha verificato il contenitore di sviluppo e preparato il piano hardware. Qualificare l’avvio solo in ambiente consentito. Nel frattempo associare variante e riferimenti di integrità ai lavori prima della ripresa, con prove locali indipendenti dalla fonte. Push e prove sulla console richiedono ciascuno autorizzazione esplicita.
