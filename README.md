@@ -136,10 +136,57 @@ All original copyright notices and applicable third-party license obligations mu
 
 Technical feedback, reproducible bug reports, compatibility observations and suggestions are welcome through [GitHub Issues](../../issues). Please distinguish tested behavior from assumptions and avoid including credentials, private URLs or copyrighted media in reports.
 
-## Disclaimer
+## ⚖️ Third-Party Content & Legal Disclaimer
 
-Home-Netflix-PS5 is an unofficial homebrew project and is not affiliated with Sony Interactive Entertainment, PlayStation or Netflix. It does not grant access rights to copyrighted content. Users must have the necessary authorization to access, stream or download media. The project does not aim to bypass DRM or access restrictions.
+Home-Netflix-PS5 is an independent, open-source multimedia
+application developed for compatible PlayStation 5 homebrew
+environments.
 
+### Content Hosting
+
+- This project does not host, upload, mirror, redistribute
+  or bundle movies, television series or other third-party
+  audiovisual content.
+- This repository distributes application source code,
+  documentation and software releases only.
+- Media streaming and downloads are designed to occur
+  directly between external content providers and the
+  user's device, without project-operated media servers.
+- Downloaded media is intended to be stored locally on
+  the user's device.
+
+### Authorized Use
+
+Home-Netflix-PS5 is intended exclusively for content that
+users are legally authorized to access, reproduce and store.
+
+Public availability of content does not imply authorization
+to stream, download or redistribute it.
+
+External content providers operate independently of this
+project. Their availability, licensing and terms of service
+may change over time.
+
+This application does not grant content licences,
+subscriptions or authorization to bypass access restrictions
+or digital rights management (DRM).
+
+Users are responsible for ensuring that their use of the
+application complies with applicable laws and third-party
+terms of service.
+
+### Copyright & Trademarks
+
+All third-party trademarks, logos and copyrighted materials
+belong to their respective owners.
+
+Home-Netflix-PS5 is an independent community project and
+is not affiliated with, sponsored by or endorsed by Netflix,
+Sony Interactive Entertainment or any third-party content
+provider.
+
+Rights holders may report copyright-related concerns
+through the repository's GitHub Issues section.
 ---
 
 **Home-Netflix-PS5 — Your media. Your choice. Your console.**
